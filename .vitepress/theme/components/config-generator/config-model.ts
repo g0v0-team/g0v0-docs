@@ -218,6 +218,25 @@ function coerce(field: Field, value: string | number | boolean | null | undefine
     const n = Number(value)
     return Number.isFinite(n) ? n : field.def
   }
+  if (field.kind === 'json') {
+    const text =
+      typeof value === 'string'
+        ? value
+        : value === null || value === undefined
+          ? ''
+          : JSON.stringify(value)
+    const source =
+      text.trim() === ''
+        ? typeof field.def === 'string'
+          ? field.def
+          : JSON.stringify(field.def)
+        : text
+    try {
+      return JSON.parse(source)
+    } catch {
+      return null
+    }
+  }
   const text = value === null || value === undefined ? '' : String(value)
   if (field.nullable && text === '') return null
   return text

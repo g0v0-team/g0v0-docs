@@ -28,6 +28,10 @@
       "$type": "string",
       "$default": "00:30:00"
     },
+    "MaxActiveTournamentRooms": {
+      "$type": "integer",
+      "$default": 4
+    },
     "Sentry.Dsn": {
       "$type": "string",
       "$default": ""
@@ -85,6 +89,16 @@
     "PrivateMessageWindowSeconds": {
       "$type": "integer",
       "$default": 1
+    }
+  },
+  "faq.json": {
+    "DefaultLanguage": {
+      "$type": "string",
+      "$default": "en"
+    },
+    "Entries": {
+      "$type": "array<object>",
+      "$default": []
     }
   }
 }

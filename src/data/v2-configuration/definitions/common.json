@@ -80,9 +80,22 @@
     "ServerUrl": {
       "$type": "string",
       "$default": "http://localhost:8000"
+    },
+    "FrontendUrl": {
+      "$type": "string",
+      "$default": "",
+      "$nullable": true
+    },
+    "CORSAllowUrls": {
+      "$type": "array<string>",
+      "$default": []
     }
   },
   "game.json": {
+    "UseModSpecificCalculation": {
+      "$type": "boolean",
+      "$default": true
+    },
     "EnableRelax": {
       "$type": "boolean",
       "$default": false
@@ -94,6 +107,180 @@
     "EnableAllBeatmapLeaderboard": {
       "$type": "boolean",
       "$default": false
+    },
+    "EnableSupporterForNewRegistration": {
+      "$type": "boolean",
+      "$default": false
+    },
+    "SeasonalBackgrounds": {
+      "$type": "array<string>",
+      "$default": []
+    }
+  },
+  "verification.json": {
+    "EnableTotpVerification": {
+      "$type": "boolean",
+      "$default": true
+    },
+    "TotpIssuer": {
+      "$type": "string",
+      "$default": "",
+      "$nullable": true
+    },
+    "TotpServiceName": {
+      "$type": "string",
+      "$default": "g0v0! Lazer Server"
+    },
+    "TotpUseUsernameInLabel": {
+      "$type": "boolean",
+      "$default": true
+    },
+    "EnableTurnstileVerification": {
+      "$type": "boolean",
+      "$default": false
+    },
+    "TurnstileSecretKey": {
+      "$type": "string",
+      "$default": ""
+    },
+    "TurnstileDevMode": {
+      "$type": "boolean",
+      "$default": false
+    },
+    "EnableEmailVerification": {
+      "$type": "boolean",
+      "$default": false
+    },
+    "EnableSessionVerification": {
+      "$type": "boolean",
+      "$default": true
+    },
+    "EnableMultiDeviceLogin": {
+      "$type": "boolean",
+      "$default": true
+    },
+    "MaxTokensPerClient": {
+      "$type": "integer",
+      "$default": 10
+    },
+    "DeviceTrustDurationDays": {
+      "$type": "integer",
+      "$default": 30
+    },
+    "TrustedProxies": {
+      "$type": "array<string>",
+      "$default": [
+        "127.0.0.0/8",
+        "::1/128",
+        "10.0.0.0/8",
+        "172.16.0.0/12",
+        "192.168.0.0/16",
+        "fc00::/7"
+      ]
+    },
+    "TrustedProxySources": {
+      "$type": "array<string>",
+      "$default": []
+    },
+    "TrustedProxyRefreshMinutes": {
+      "$type": "integer",
+      "$default": 60
+    },
+    "TrustedProxySourceTimeoutSeconds": {
+      "$type": "integer",
+      "$default": 5
+    }
+  },
+  "registration.json": {
+    "AllowInGameRegistration": {
+      "$type": "boolean",
+      "$default": true
+    },
+    "DisallowedUsernames": {
+      "$type": "array<string>",
+      "$default": ["mrekk", "vaxei", "btmc", "cookiezi", "peppy", "saragi", "chocomint"]
+    }
+  },
+  "geoip.json": {
+    "DatabaseDirectory": {
+      "$type": "string",
+      "$default": "geoip"
+    },
+    "DatabaseBaseUrl": {
+      "$type": "string",
+      "$default": "https://raw.githubusercontent.com/Loyalsoldier/geoip/release/"
+    },
+    "MaxAgeDays": {
+      "$type": "integer",
+      "$default": 8
+    },
+    "RequestTimeoutSeconds": {
+      "$type": "integer",
+      "$default": 60
+    },
+    "UpdateInterval": {
+      "$type": "string",
+      "$default": "7.00:00:00"
+    }
+  },
+  "beatmap_download.json": {
+    "FullUrl": {
+      "$type": "string",
+      "$default": "https://catboy.best/d/{id}"
+    },
+    "NoVideoUrl": {
+      "$type": "string",
+      "$default": "https://catboy.best/d/{id}n"
+    },
+    "ChinaFullUrl": {
+      "$type": "string",
+      "$default": "https://dl.sayobot.cn/beatmaps/download/full/{id}"
+    },
+    "ChinaNoVideoUrl": {
+      "$type": "string",
+      "$default": "https://dl.sayobot.cn/beatmaps/download/novideo/{id}"
+    }
+  },
+  "beatmap_search.json": {
+    "CacheLifetime": {
+      "$type": "string",
+      "$default": "00:15:00"
+    },
+    "PrefetchLifetime": {
+      "$type": "string",
+      "$default": "00:10:00"
+    },
+    "WarmupLifetime": {
+      "$type": "string",
+      "$default": "00:20:00"
+    },
+    "EnablePrefetch": {
+      "$type": "boolean",
+      "$default": true
+    },
+    "PrefetchDelay": {
+      "$type": "string",
+      "$default": "00:00:03"
+    },
+    "PrefetchPageDelay": {
+      "$type": "string",
+      "$default": "00:00:01.5"
+    },
+    "EnableWarmup": {
+      "$type": "boolean",
+      "$default": true
+    },
+    "WarmupStartupDelay": {
+      "$type": "string",
+      "$default": "00:00:10"
+    },
+    "WarmupInterval": {
+      "$type": "string",
+      "$default": "00:30:00"
+    },
+    "WarmupQueryDelay": {
+      "$type": "string",
+      "$default": "00:00:02"
     }
   },
   "storage.json": {

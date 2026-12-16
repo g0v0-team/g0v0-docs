@@ -199,6 +199,8 @@ export default {
       '部署与内容格式说明见 [Wiki、更新日志与新闻](../deploy/content-and-wiki)。',
     ENABLE_CHANGELOG: '启用更新日志服务',
     ENABLE_NEWS: '启用新闻服务',
+    ENABLE_CONTENT_IMAGES:
+      '启用内容图片服务，从内容仓库的 assets/ 目录提供更新日志与新闻正文引用的图片',
     CONTENT_REPOSITORY: '存放更新日志与新闻的仓库，格式为 owner/repo',
     CONTENT_BRANCH: '读取内容的分支',
     CHANGELOG_CONTENT_ROOT: '更新日志内容目录',

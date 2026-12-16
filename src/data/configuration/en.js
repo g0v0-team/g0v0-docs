@@ -208,6 +208,8 @@ export default {
       'See [Wiki, Changelog, and News](../deploy/content-and-wiki) for deployment and content formats.',
     ENABLE_CHANGELOG: 'Whether to serve the changelog service',
     ENABLE_NEWS: 'Whether to serve the news service',
+    ENABLE_CONTENT_IMAGES:
+      'Whether to serve content images referenced by changelog and news posts from the assets/ directory of the content repository',
     CONTENT_REPOSITORY: 'Repository holding the changelog and the news, as owner/repo',
     CONTENT_BRANCH: 'Branch the content is read from',
     CHANGELOG_CONTENT_ROOT: 'Changelog content directory',

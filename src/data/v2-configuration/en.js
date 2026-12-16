@@ -23,12 +23,18 @@ export default {
     FetcherClientSecret: 'Fetcher Client Secret',
     FetcherBeatmapRawCacheExpireHours: 'Beatmap Cache Expiration (Hours)',
     ServerUrl: 'Server URL',
+    FrontendUrl: 'Optional frontend site URL (falls back to ServerUrl when unset)',
+    CORSAllowUrls: 'Additional origins allowed by the realtime server CORS policy',
   },
   'game.json': {
     $name: 'gameplay feature flags',
+    UseModSpecificCalculation:
+      'Whether to use g0v0 mod-specific difficulty and pp algorithms (false for upstream algorithms)',
     EnableRelax: 'Enable RX mod statistics',
     EnableAutopilot: 'Enable AP mod statistics',
     EnableAllBeatmapLeaderboard: 'Enable leaderboards for all beatmaps',
+    EnableSupporterForNewRegistration: 'Grant supporter to newly registered users',
+    SeasonalBackgrounds: 'List of seasonal background image URLs',
   },
   'realtime.json': {
     $name: 'real-time game server configuration',
@@ -40,6 +46,8 @@ export default {
     MultiplayerDisconnectGracePeriod:
       'How long a disconnected player is kept in a multiplayer room (hh:mm:ss).',
     TournamentRoomRetentionPeriod: 'How long a tournament room is kept after it ends (hh:mm:ss)',
+    MaxActiveTournamentRooms:
+      'Maximum number of tournament rooms a single user may own via !mp make',
     'Sentry.Dsn': 'Sentry DSN; empty disables Sentry error monitoring',
     'Sentry.Environment': 'Sentry environment tag (e.g. "production")',
     'Sentry.TracesSampleRate': 'Sentry trace sample rate, 0–1',
@@ -61,6 +69,74 @@ export default {
     PublicMessageWindowSeconds: 'Public rate window (seconds).',
     PrivateMessageLimit: 'Private messages allowed per rate window.',
     PrivateMessageWindowSeconds: 'Private rate window (seconds).',
+  },
+  'verification.json': {
+    $name: 'verification and security configuration',
+    $description:
+      'Configures login verification, multiple-device sessions, device trust, and client IP resolution.',
+    EnableTotpVerification: 'Whether to enable TOTP two-factor verification',
+    TotpIssuer: 'Optional TOTP issuer; the service name is used when absent',
+    TotpServiceName: 'Service name used in TOTP labels',
+    TotpUseUsernameInLabel: 'Use usernames instead of email addresses in TOTP labels',
+    EnableTurnstileVerification: 'Whether to enable Cloudflare Turnstile verification',
+    TurnstileSecretKey: 'Cloudflare Turnstile secret key',
+    TurnstileDevMode: 'Whether to enable Turnstile development mode',
+    EnableEmailVerification: 'Whether to enable email verification',
+    EnableSessionVerification: 'Whether to enable login session verification',
+    EnableMultiDeviceLogin: 'Whether to allow simultaneous logins on multiple devices',
+    MaxTokensPerClient: 'Maximum number of OAuth tokens per client',
+    DeviceTrustDurationDays: 'Lifetime of a trusted device in days',
+    TrustedProxies:
+      'CIDR ranges or addresses whose connections may supply X-Forwarded-For / X-Real-IP / CF-Connecting-IP',
+    TrustedProxySources:
+      'URLs publishing the CDN edge ranges in front of the proxy; fetched ranges are merged into TrustedProxies',
+    TrustedProxyRefreshMinutes: 'How often TrustedProxySources are reloaded (minutes)',
+    TrustedProxySourceTimeoutSeconds: 'Timeout for one TrustedProxySources request (seconds)',
+  },
+  'registration.json': {
+    $name: 'registration configuration',
+    $description: 'Configures the in-game account registration screen of the stable client.',
+    AllowInGameRegistration: 'Whether the stable client may create an account in game',
+    DisallowedUsernames: 'Usernames that may not be registered (case-insensitive)',
+  },
+  'geoip.json': {
+    $name: 'GeoIP configuration',
+    $description: 'Configures the shared Country and ASN database service.',
+    DatabaseDirectory: 'Database directory, relative to the server base path when not absolute',
+    DatabaseBaseUrl: 'Source directory URL containing MMDB files and .sha256sum files',
+    MaxAgeDays: 'Maximum database age in days before downloading a replacement',
+    RequestTimeoutSeconds: 'Timeout for each HTTP request (seconds)',
+    UpdateInterval: 'Interval between background update checks (TimeSpan, e.g. 7.00:00:00)',
+  },
+  'beatmap_download.json': {
+    $name: 'beatmap download configuration',
+    $description: 'Configures beatmap archive mirrors; {id} is replaced with the beatmapset ID.',
+    FullUrl: 'Full archive URL template outside China',
+    NoVideoUrl: 'Video-free archive URL template outside China',
+    ChinaFullUrl: 'Full archive URL template for Chinese IP addresses',
+    ChinaNoVideoUrl: 'Video-free archive URL template for Chinese IP addresses',
+  },
+  'beatmap_search.json': {
+    $name: 'beatmap search configuration',
+    $description:
+      'Controls the shared search cache, speculative next-page requests, and homepage warming. TimeSpan fields use hh:mm:ss format.',
+    CacheLifetime: 'Lifetime of a requested search page',
+    PrefetchLifetime: 'Lifetime of a prefetched page',
+    WarmupLifetime: 'Lifetime of a warmed homepage',
+    EnablePrefetch: 'Whether searches may prefetch their next page',
+    PrefetchDelay: 'Delay before speculative next-page loading',
+    PrefetchPageDelay: 'Delay between additional prefetched pages',
+    EnableWarmup: 'Whether the host periodically warms common searches',
+    WarmupStartupDelay: 'Delay before the first homepage warmup',
+    WarmupInterval: 'Interval between homepage warmups',
+    WarmupQueryDelay: 'Delay between homepage queries',
+  },
+  'faq.json': {
+    $name: 'FAQ command configuration (optional)',
+    $description:
+      'Optional file: used by the !faq chat command. When absent, !faq reports that no entries are available.',
+    DefaultLanguage: 'Language returned when an entry has no translation for the requested one',
+    Entries: 'Array of FAQ entries; each has an Id and Translations (language code to answer text)',
   },
   'storage.json': {
     $name: 'storage configuration',

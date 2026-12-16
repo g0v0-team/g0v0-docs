@@ -6,7 +6,12 @@
 | --------------- | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `Database`      | `app.dependencies.database` | Database session (`AsyncSession`), used for database operations                                                                                                                                         |
 | `NoContextDB`   | `app.dependencies.database` | No-context database session (`AsyncSession`), used when you need to perform database operations without sharing Session in dependency injection. Use this if you encounter concurrent connection issues |
-| `Redis`         | `app.dependencies.database` | Redis client (`redis.asyncio.Redis`), used for cache operations                                                                                                                                         |
+| `Redis`         | `app.dependencies.database` | Redis client (`redis.asyncio.Redis`, DB 0), used for cache operations                                                                                                                                   |
+
+`app.dependencies.database` also exposes connections that are not injected as
+dependencies: `redis_blocking_client` (DB 0, blocking/PubSub),
+`redis_message_client` (DB 1, chat messages), `redis_binary_client` (DB 2,
+binary data) and `redis_limit_client` (DB 3, rate limiting).
 
 ## Core Services
 
@@ -38,9 +43,16 @@
 | --------------- | ---------------------- | ---------------------------------------------- |
 | `BanchoBot`     | `app.dependencies.bot` | BanchoBot instance, used to send chat messages |
 
+## Authentication
+
+| Dependency Type | Import Path             | Description                                                               |
+| --------------- | ----------------------- | ------------------------------------------------------------------------- |
+| `ClientUser`    | `app.dependencies.user` | Authenticated user for lazer clients / g0v0 web frontend only (scope `*`) |
+
 ## Other Services
 
 | Dependency Type             | Import Path                            | Description                                                    |
 | --------------------------- | -------------------------------------- | -------------------------------------------------------------- |
 | `DownloadService`           | `app.dependencies.beatmap_download`    | Beatmap download service, provides load-balanced download URLs |
 | `ClientVerificationService` | `app.dependencies.client_verification` | Client version verification service                            |
+| `IPCClient`                 | `app.dependencies.ipc`                 | IPC client for communicating with the v2 Realtime server       |

@@ -2,7 +2,7 @@
  * Convert g0v0-server v1 `.env` content into g0v0-server v2 `config/*.json` files.
  *
  * The mapping follows the v1 -> v2 tables documented in
- * https://github.com/GooGuTeam/g0v0.Server.Realtime#configure-the-realtime-server
+ * https://github.com/g0v0-team/g0v0.Server.Realtime#configure-the-realtime-server
  */
 
 export type EnvMap = Record<string, string>
@@ -128,6 +128,7 @@ export interface ConverterOptions {
   guestPlaylistLimit: number
   multiplayerDisconnectGracePeriod: string
   tournamentRoomRetentionPeriod: string
+  maxActiveTournamentRooms: number
   sentryEnvironment: string
   sentryTracesSampleRate: number
   sentrySendDefaultPii: boolean
@@ -154,6 +155,7 @@ export const DEFAULT_OPTIONS: ConverterOptions = {
   guestPlaylistLimit: 3,
   multiplayerDisconnectGracePeriod: '00:00:30',
   tournamentRoomRetentionPeriod: '00:30:00',
+  maxActiveTournamentRooms: 4,
   sentryEnvironment: '',
   sentryTracesSampleRate: 0.1,
   sentrySendDefaultPii: false,
@@ -197,24 +199,10 @@ const KNOWN_UNMAPPED: Record<string, true> = Object.fromEntries(
     'HOST',
     'PORT',
     'DEBUG',
-    'CORS_URLS',
-    'FRONTEND_URL',
     'ENABLE_RATE_LIMIT',
     // logging
     'LOG_LEVEL',
     // verification
-    'ENABLE_TOTP_VERIFICATION',
-    'TOTP_ISSUER',
-    'TOTP_SERVICE_NAME',
-    'TOTP_USE_USERNAME_IN_LABEL',
-    'ENABLE_TURNSTILE_VERIFICATION',
-    'TURNSTILE_SECRET_KEY',
-    'TURNSTILE_DEV_MODE',
-    'ENABLE_EMAIL_VERIFICATION',
-    'ENABLE_SESSION_VERIFICATION',
-    'ENABLE_MULTI_DEVICE_LOGIN',
-    'MAX_TOKENS_PER_CLIENT',
-    'DEVICE_TRUST_DURATION_DAYS',
     // email
     'EMAIL_PROVIDER',
     'EMAIL_PROVIDER_CONFIG',
@@ -223,13 +211,10 @@ const KNOWN_UNMAPPED: Record<string, true> = Object.fromEntries(
     // monitoring
     'NEW_RELIC_ENVIRONMENT',
     // geoip
-    'GEOIP_DEST_DIR',
     'GEOIP_UPDATE_DAY',
     'GEOIP_UPDATE_HOUR',
     // game
-    'ENABLE_SUPPORTER_FOR_ALL_USERS',
     'ENABLE_ALL_BEATMAP_PP',
-    'SEASONAL_BACKGROUNDS',
     'BEATMAP_TAG_TOP_COUNT',
     'OLD_SCORE_PROCESSING_MODE',
     'SCORING_MODE',
@@ -281,6 +266,33 @@ function firstDefined(...values: (string | undefined)[]): string | undefined {
   return undefined
 }
 
+/** Parse a v1 list variable (JSON array, or a comma-separated fallback). */
+function toList(value: string | undefined, fallback: string[]): string[] {
+  if (value === undefined || value.trim() === '') return fallback
+  const text = value.trim()
+  if (text.startsWith('[')) {
+    try {
+      const parsed: unknown = JSON.parse(text)
+      if (Array.isArray(parsed)) return parsed.map(item => String(item))
+    } catch {
+      // fall through to comma-separated parsing
+    }
+  }
+  return text
+    .split(',')
+    .map(item => item.trim())
+    .filter(Boolean)
+}
+
+const DEFAULT_TRUSTED_PROXIES = [
+  '127.0.0.0/8',
+  '::1/128',
+  '10.0.0.0/8',
+  '172.16.0.0/12',
+  '192.168.0.0/16',
+  'fc00::/7',
+]
+
 function buildGeneral(env: EnvMap, options: ConverterOptions): ConvertedConfig {
   return {
     name: 'general.json',
@@ -303,6 +315,8 @@ function buildGeneral(env: EnvMap, options: ConverterOptions): ConvertedConfig {
       'FETCHER_CLIENT_SECRET',
       'BEATMAP_CACHE_EXPIRE_HOURS',
       'SERVER_URL',
+      'FRONTEND_URL',
+      'CORS_URLS',
     ],
     json: {
       UseLegacyDatabase: options.useLegacyDatabase,
@@ -325,6 +339,8 @@ function buildGeneral(env: EnvMap, options: ConverterOptions): ConvertedConfig {
       FetcherClientSecret: env.FETCHER_CLIENT_SECRET ?? '',
       FetcherBeatmapRawCacheExpireHours: toInt(env.BEATMAP_CACHE_EXPIRE_HOURS, 24),
       ServerUrl: env.SERVER_URL ?? 'http://localhost:8000',
+      FrontendUrl: toNullable(env.FRONTEND_URL),
+      CORSAllowUrls: toList(env.CORS_URLS, []),
     },
   }
 }
@@ -338,11 +354,16 @@ function buildGame(env: EnvMap): ConvertedConfig {
       'ENABLE_AP',
       'ENABLE_OSU_AP',
       'ENABLE_ALL_BEATMAP_LEADERBOARD',
+      'ENABLE_SUPPORTER_FOR_ALL_USERS',
+      'SEASONAL_BACKGROUNDS',
     ],
     json: {
+      UseModSpecificCalculation: true,
       EnableRelax: toBool(firstDefined(env.ENABLE_RX, env.ENABLE_OSU_RX), false),
       EnableAutopilot: toBool(firstDefined(env.ENABLE_AP, env.ENABLE_OSU_AP), false),
       EnableAllBeatmapLeaderboard: toBool(env.ENABLE_ALL_BEATMAP_LEADERBOARD, false),
+      EnableSupporterForNewRegistration: toBool(env.ENABLE_SUPPORTER_FOR_ALL_USERS, false),
+      SeasonalBackgrounds: toList(env.SEASONAL_BACKGROUNDS, []),
     },
   }
 }
@@ -362,6 +383,10 @@ function buildRealtime(env: EnvMap, options: ConverterOptions): ConvertedConfig 
         DEFAULT_OPTIONS.multiplayerDisconnectGracePeriod,
       TournamentRoomRetentionPeriod:
         options.tournamentRoomRetentionPeriod || DEFAULT_OPTIONS.tournamentRoomRetentionPeriod,
+      MaxActiveTournamentRooms: numField(
+        options.maxActiveTournamentRooms,
+        DEFAULT_OPTIONS.maxActiveTournamentRooms
+      ),
       Sentry: {
         Dsn: env.SENTRY_DSN ?? '',
         Environment: options.sentryEnvironment,
@@ -388,6 +413,112 @@ function buildChat(options: ConverterOptions): ConvertedConfig {
       PrivateMessageLimit: numField(options.privateMessageLimit, 1),
       PrivateMessageWindowSeconds: numField(options.privateMessageWindowSeconds, 1),
     },
+  }
+}
+
+function buildVerification(env: EnvMap): ConvertedConfig {
+  return {
+    name: 'verification.json',
+    sources: [
+      'ENABLE_TOTP_VERIFICATION',
+      'TOTP_ISSUER',
+      'TOTP_SERVICE_NAME',
+      'TOTP_USE_USERNAME_IN_LABEL',
+      'ENABLE_TURNSTILE_VERIFICATION',
+      'TURNSTILE_SECRET_KEY',
+      'TURNSTILE_DEV_MODE',
+      'ENABLE_EMAIL_VERIFICATION',
+      'ENABLE_SESSION_VERIFICATION',
+      'ENABLE_MULTI_DEVICE_LOGIN',
+      'MAX_TOKENS_PER_CLIENT',
+      'DEVICE_TRUST_DURATION_DAYS',
+      'TRUSTED_PROXIES',
+      'TRUSTED_PROXY_SOURCES',
+      'TRUSTED_PROXY_REFRESH_MINUTES',
+    ],
+    json: {
+      EnableTotpVerification: toBool(env.ENABLE_TOTP_VERIFICATION, true),
+      TotpIssuer: toNullable(env.TOTP_ISSUER),
+      TotpServiceName: env.TOTP_SERVICE_NAME || 'g0v0! Lazer Server',
+      TotpUseUsernameInLabel: toBool(env.TOTP_USE_USERNAME_IN_LABEL, true),
+      EnableTurnstileVerification: toBool(env.ENABLE_TURNSTILE_VERIFICATION, false),
+      TurnstileSecretKey: env.TURNSTILE_SECRET_KEY ?? '',
+      TurnstileDevMode: toBool(env.TURNSTILE_DEV_MODE, false),
+      EnableEmailVerification: toBool(env.ENABLE_EMAIL_VERIFICATION, false),
+      EnableSessionVerification: toBool(env.ENABLE_SESSION_VERIFICATION, true),
+      EnableMultiDeviceLogin: toBool(env.ENABLE_MULTI_DEVICE_LOGIN, true),
+      MaxTokensPerClient: toInt(env.MAX_TOKENS_PER_CLIENT, 10),
+      DeviceTrustDurationDays: toInt(env.DEVICE_TRUST_DURATION_DAYS, 30),
+      TrustedProxies: toList(env.TRUSTED_PROXIES, DEFAULT_TRUSTED_PROXIES),
+      TrustedProxySources: toList(env.TRUSTED_PROXY_SOURCES, []),
+      TrustedProxyRefreshMinutes: toInt(env.TRUSTED_PROXY_REFRESH_MINUTES, 60),
+      TrustedProxySourceTimeoutSeconds: 5,
+    },
+  }
+}
+
+function buildRegistration(): ConvertedConfig {
+  return {
+    name: 'registration.json',
+    sources: [],
+    json: {
+      AllowInGameRegistration: true,
+      DisallowedUsernames: ['mrekk', 'vaxei', 'btmc', 'cookiezi', 'peppy', 'saragi', 'chocomint'],
+    },
+  }
+}
+
+function buildGeoip(env: EnvMap): ConvertedConfig {
+  return {
+    name: 'geoip.json',
+    sources: ['GEOIP_DEST_DIR'],
+    json: {
+      DatabaseDirectory: env.GEOIP_DEST_DIR || 'geoip',
+      DatabaseBaseUrl: 'https://raw.githubusercontent.com/Loyalsoldier/geoip/release/',
+      MaxAgeDays: 8,
+      RequestTimeoutSeconds: 60,
+      UpdateInterval: '7.00:00:00',
+    },
+  }
+}
+
+function buildBeatmapDownload(): ConvertedConfig {
+  return {
+    name: 'beatmap_download.json',
+    sources: [],
+    json: {
+      FullUrl: 'https://catboy.best/d/{id}',
+      NoVideoUrl: 'https://catboy.best/d/{id}n',
+      ChinaFullUrl: 'https://dl.sayobot.cn/beatmaps/download/full/{id}',
+      ChinaNoVideoUrl: 'https://dl.sayobot.cn/beatmaps/download/novideo/{id}',
+    },
+  }
+}
+
+function buildBeatmapSearch(): ConvertedConfig {
+  return {
+    name: 'beatmap_search.json',
+    sources: [],
+    json: {
+      CacheLifetime: '00:15:00',
+      PrefetchLifetime: '00:10:00',
+      WarmupLifetime: '00:20:00',
+      EnablePrefetch: true,
+      PrefetchDelay: '00:00:03',
+      PrefetchPageDelay: '00:00:01.5',
+      EnableWarmup: true,
+      WarmupStartupDelay: '00:00:10',
+      WarmupInterval: '00:30:00',
+      WarmupQueryDelay: '00:00:02',
+    },
+  }
+}
+
+function buildFaq(): ConvertedConfig {
+  return {
+    name: 'faq.json',
+    sources: [],
+    json: { DefaultLanguage: 'en', Entries: [] },
   }
 }
 
@@ -431,8 +562,14 @@ export function convertEnvToV2(
   const files = [
     buildGeneral(env, options),
     buildGame(env),
+    buildVerification(env),
+    buildRegistration(),
+    buildGeoip(env),
+    buildBeatmapDownload(),
+    buildBeatmapSearch(),
     buildRealtime(env, options),
     buildChat(options),
+    buildFaq(),
     storage.config,
   ]
 

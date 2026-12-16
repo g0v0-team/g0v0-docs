@@ -54,7 +54,7 @@ HSET daily_challenge:%Y-%m-%d allowed_mods [additional Freemods, optional, defau
 ## Use Auto Daily Challenge Plugin
 
 You can install the official plugin
-[Auto Daily Challenge](https://github.com/GooGuTeam/g0v0-plugins/tree/main/auto_dailychallenge)
+[Auto Daily Challenge](https://github.com/g0v0-team/g0v0-plugins/tree/main/auto_dailychallenge)
 plugin to automatically populate daily challenges. This plugin will select
 beatmaps from the database based on
 [upstream Bancho's difficulty rules](https://osu.ppy.sh/wiki/zh/Gameplay/Daily_challenge#beatmap-difficulty-range)

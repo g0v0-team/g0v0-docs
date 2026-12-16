@@ -247,7 +247,7 @@ docker exec -it g0v0-server uv run --no-sync tools/generate_ranked_mods.py
   "0": {  // 游戏模式 ID，查看首页的支持的 ruleset 表格获取 ID。
     "EZ": {  // mod 缩写。
       "retries": {
-        "type": "number",  // 类型是必须的。查看 https://github.com/GooGuTeam/g0v0-server/blob/main/static/mods.json 获取这个字段的类型。
+        "type": "number",  // 类型是必须的。查看 https://github.com/g0v0-team/g0v0-server/blob/main/static/mods.json 获取这个字段的类型。
         "eq": 2  // 该值需要等于此值。
       }
     },
@@ -292,7 +292,7 @@ SEASONAL_BACKGROUNDS=["url1","url2","url3"]
 ## 启用自定义 ruleset 支持
 
 g0v0 支持自定义 ruleset。如果你想启用自定义 ruleset 支持，前往
-[GitHub](https://github.com/GooGuTeam/custom-rulesets/releases/latest)
+[GitHub](https://github.com/g0v0-team/custom-rulesets/releases/latest)
 下载自定义 ruleset，并将它们放到 `rulesets/` 目录下。
 
 ## 配置 Wiki、更新日志与新闻支持
@@ -301,7 +301,7 @@ g0v0 支持从外部仓库读取 Wiki、更新日志与新闻内容。
 
 - Wiki 仓库默认使用 [`ppy/osu-wiki`](https://github.com/ppy/osu-wiki)
 - 更新日志与新闻仓库默认使用
-  [`GooGuTeam/g0v0-news`](https://github.com/GooGuTeam/g0v0-news)
+  [`g0v0-team/g0v0-news`](https://github.com/g0v0-team/g0v0-news)
 
 更改服务仓库、编写构建说明和新闻文章的方法，以及关于该服务的更多信息，见
 [Wiki、更新日志与新闻](content-and-wiki.md)。

@@ -5,7 +5,7 @@ import { data } from './config-generator.data.ts';
 
 # 配置生成器
 
-手动填写 [g0v0-server v1](https://github.com/GooGuTeam/g0v0-server) 的 `.env`
+手动填写 [g0v0-server v1](https://github.com/g0v0-team/g0v0-server) 的 `.env`
 配置项，或 g0v0 server v2 的 `config/*.json` 配置项，并一键生成对应的配置文件。
 
 整个生成过程完全在浏览器本地完成，你的配置（包括数据库密码、JWT 密钥等敏感信息）不会被上传到任何服务器。

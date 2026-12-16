@@ -29,7 +29,7 @@ to your `.env` to keep using V1.
 
 If you deployed from the g0v0-server GitHub repository source code, you also
 need to roll the related Docker Compose files and the NGINX file back to commit
-[1daecd8](https://github.com/GooGuTeam/g0v0-server/commit/1daecd8a46eec8682e9861bb146ad4672205e795)
+[1daecd8](https://github.com/g0v0-team/g0v0-server/commit/1daecd8a46eec8682e9861bb146ad4672205e795)
 
 ```bash
 # Roll back NGINX
@@ -75,7 +75,7 @@ corresponding JSON files under the `v2-config` directory.
 
 We provide an [online converter](config-converter.md) that helps you convert the
 v1 `.env` file into the v2 JSON configuration files. You can also refer to the
-[configuration documentation](https://github.com/GooGuTeam/g0v0.Server.Realtime#configure-the-realtime-server)
+[configuration documentation](https://github.com/g0v0-team/g0v0.Server.Realtime#configure-the-realtime-server)
 to migrate manually.
 
 ## Changing the server version

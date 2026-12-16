@@ -6,13 +6,13 @@
 
 ### 官方插件
 
-我们提供了一个仓库 [g0v0-plugins](https://github.com/GooGuTeam/g0v0-plugins)
+我们提供了一个仓库 [g0v0-plugins](https://github.com/g0v0-team/g0v0-plugins)
 来托管由 GooGuTeam 开发的官方插件。
 
 使用 git 克隆仓库：
 
 ```bash
-git clone https://github.com/GooGuTeam/g0v0-plugins.git
+git clone https://github.com/g0v0-team/g0v0-plugins.git
 ```
 
 然后将你需要的插件文件夹复制到 g0v0 的 `plugins/` 目录下。或者你也可以编辑

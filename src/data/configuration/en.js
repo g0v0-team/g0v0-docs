@@ -132,7 +132,7 @@ export default {
       'If `CALCULATOR` starts with `-`, the server will try to load the calculator implementation from the plugin corresponding to the id after it. ' +
       'If `CALCULATOR` does not contain `.`, it is considered a built-in calculator name. Currently, there are two built-in calculators: `performance_server` and `rosu`. ' +
       'Otherwise, the server will try to load the calculator implementation from the module path specified by `CALCULATOR`.\n\n' +
-      '### [osu-performance-server](https://github.com/GooGuTeam/osu-performance-server) (Default)\n' +
+      '### [osu-performance-server](https://github.com/g0v0-team/osu-performance-server) (Default)\n' +
       '\n' +
       '```bash\n' +
       'CALCULATOR="performance_server"\n' +
@@ -203,7 +203,7 @@ export default {
     $name: 'Content Service Settings (Changelog and News)',
     $description:
       'Configures the GitHub-hosted changelog and news services. A repository laid out like ' +
-      '[GooGuTeam/g0v0-news](https://github.com/GooGuTeam/g0v0-news) is recommended, but the two may also be ' +
+      '[g0v0-team/g0v0-news](https://github.com/g0v0-team/g0v0-news) is recommended, but the two may also be ' +
       'stored separately, by changing the settings below respectively.\n' +
       'See [Wiki, Changelog, and News](../deploy/content-and-wiki) for deployment and content formats.',
     ENABLE_CHANGELOG: 'Whether to serve the changelog service',
@@ -238,7 +238,7 @@ export default {
     CHECK_RULESET_VERSION: 'Check Custom Ruleset Version',
     CHECK_CLIENT_VERSION: 'Check Client Version',
     CLIENT_VERSION_URLS:
-      'Client Version List URLs, see https://github.com/GooGuTeam/g0v0-client-versions to add your own client',
+      'Client Version List URLs, see https://github.com/g0v0-team/g0v0-client-versions to add your own client',
   },
   storage: {
     $name: 'Storage Service Settings',

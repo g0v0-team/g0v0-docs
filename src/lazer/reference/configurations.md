@@ -12,7 +12,7 @@ const sections = computed(() => {
 });
 
 const commitUrl = computed(() => {
-  return `https://github.com/GooGuTeam/g0v0-server/commit/${data.definition.$commit}`;
+  return `https://github.com/g0v0-team/g0v0-server/commit/${data.definition.$commit}`;
 })
 </script>
 

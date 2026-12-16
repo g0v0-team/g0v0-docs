@@ -6,7 +6,7 @@ import { data } from './config-generator.data.ts';
 # Config Generator
 
 Fill in the `.env` options of
-[g0v0-server v1](https://github.com/GooGuTeam/g0v0-server) or the
+[g0v0-server v1](https://github.com/g0v0-team/g0v0-server) or the
 `config/*.json` options of g0v0 server v2 by hand and generate the matching
 configuration files in one click.
 

@@ -46,14 +46,14 @@ g0v0 不仅是一个成绩服务器。它实现了大部分的 上游 网站的�
 | [soyokaze!](https://github.com/goodtrailer/soyokaze) |  `14`  |  `soyokaze`   |         ❌         |                ✅                |
 
 自定义 ruleset 由 GooGuTeam 修改，以匹配 g0v0。前往
-[GitHub](https://github.com/GooGuTeam/custom-rulesets/releases/latest)
+[GitHub](https://github.com/g0v0-team/custom-rulesets/releases/latest)
 下载自定义 ruleset。
 
 ## 许可
 
 g0v0 采用 **GNU Affero General Public License v3.0 (AGPL-3.0-only)**
 授权。任何衍生作品、修改或部署 **必须在显著位置清晰署名** 原始作者：
-**GooGuTeam - <https://github.com/GooGuTeam/g0v0-server>**
+**GooGuTeam - <https://github.com/g0v0-team/g0v0-server>**
 
 ## 参与讨论
 

@@ -5,18 +5,20 @@
 
 ## 克隆与相关服务
 
-核心仓库为 `GooGuTeam/g0v0-server`：
+核心仓库为 `g0v0-team/g0v0-server`：
 
 ```bash
-git clone https://github.com/GooGuTeam/g0v0-server.git
+git clone https://github.com/g0v0-team/g0v0-server.git
 cd g0v0-server
 ```
 
 如果需要联调完整客户端链路，还需要按实际功能准备相关服务：
 
-- [`spectator-server`](https://github.com/GooGuTeam/osu-server-spectator)：旁观服务器，放在仓库根目录下的
-  `spectator-server/`。
-- [`performance-server`](https://github.com/GooGuTeam/osu-performance-server) 或
+- [`g0v0.Server.Realtime`](https://github.com/g0v0-team/g0v0.Server.Realtime)（及依赖的
+  [`g0v0.Server.Common`](https://github.com/g0v0-team/g0v0.Server.Common)）：v2 实时服务器，提供旁观、多人、在线状态与通知。两个仓库需按同级目录
+  `g0v0.Server.Common/` 与 `g0v0.Server.Realtime/` 检出；旧的 `spectator-server`
+  已弃用。
+- [`performance-server`](https://github.com/g0v0-team/osu-performance-server) 或
   `rosu-pp-py`：表现分计算后端。`rosu-pp-py`
   是可选依赖组；如果实例使用独立性能服务，请按部署配置启动服务。
 - 自定义规则集 DLL：需要自定义 ruleset 时放入对应的 ruleset 目录，并保持版本 hash 与客户端一致。

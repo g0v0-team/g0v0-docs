@@ -302,7 +302,7 @@ the local version.
 - The "Report an issue" button opens a confirmation dialog before redirecting to
   the GooGuTeam GitHub Issues page.
 - The settings quick actions also offer a "Report an issue" entry that opens the
-  [GooGuTeam/g0v0](https://github.com/GooGuTeam/g0v0/issues) issue tracker.
+  [g0v0-team/g0v0](https://github.com/g0v0-team/g0v0/issues) issue tracker.
 
 ## Update source
 
@@ -311,7 +311,7 @@ the local version.
   the installer version on first run).
   <Badge type="robin" text="v2026.1012.1-robin" />
 - Both desktop (Velopack) and mobile update checks point to the
-  **GooGuTeam/g0v0** GitHub releases.
+  **g0v0-team/g0v0** GitHub releases.
 - iOS builds are published directly on the release page, and the update
   notification opens the corresponding release page (no more TestFlight link).
 - A new **Disable automatic updates** option is available in the update

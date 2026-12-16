@@ -57,7 +57,7 @@ g0v0-migrate upgrade head
 
 :::details Implementation Details
 
-See [#97](https://github.com/GooGuTeam/g0v0-server/pull/97)
+See [#97](https://github.com/g0v0-team/g0v0-server/pull/97)
 
 :::
 

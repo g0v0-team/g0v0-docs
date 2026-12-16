@@ -129,7 +129,7 @@ export default {
       '如果 `CALCULATOR` 以 `-` 开头，服务器将尝试从其后面的 id 对应的插件中加载计算器实现。' +
       '如果 `CALCULATOR` 不存在 `.`，则认为它是一个内置计算器的名称，目前内置了 `performance_server` 和 `rosu` 两个计算器。' +
       '否则，服务器将尝试从 `CALCULATOR` 指定的模块路径加载计算器实现。\n\n' +
-      '### [osu-performance-server](https://github.com/GooGuTeam/osu-performance-server) (默认)\n' +
+      '### [osu-performance-server](https://github.com/g0v0-team/osu-performance-server) (默认)\n' +
       '\n' +
       '```bash\n' +
       'CALCULATOR="performance_server"\n' +
@@ -194,7 +194,7 @@ export default {
   content: {
     $name: '内容服务设置（更新日志与新闻）',
     $description:
-      '配置基于 GitHub 托管的更新日志与新闻服务。建议使用 [GooGuTeam/g0v0-news](https://github.com/GooGuTeam/g0v0-news) ' +
+      '配置基于 GitHub 托管的更新日志与新闻服务。建议使用 [g0v0-team/g0v0-news](https://github.com/g0v0-team/g0v0-news) ' +
       '结构的仓库，但也可以分开存储，分别修改下面的配置即可。\n' +
       '部署与内容格式说明见 [Wiki、更新日志与新闻](../deploy/content-and-wiki)。',
     ENABLE_CHANGELOG: '启用更新日志服务',
@@ -225,7 +225,7 @@ export default {
     CHECK_RULESET_VERSION: '检查自定义 ruleset 版本',
     CHECK_CLIENT_VERSION: '检查客户端版本',
     CLIENT_VERSION_URLS:
-      '客户端版本列表 URL, 查看 https://github.com/GooGuTeam/g0v0-client-versions 来添加你自己的客户端',
+      '客户端版本列表 URL, 查看 https://github.com/g0v0-team/g0v0-client-versions 来添加你自己的客户端',
   },
   storage: {
     $name: '存储服务设置',

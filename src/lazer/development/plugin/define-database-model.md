@@ -48,7 +48,7 @@ g0v0-migrate upgrade head
 
 :::details 实现原理
 
-参考 [#97](https://github.com/GooGuTeam/g0v0-server/pull/97)
+参考 [#97](https://github.com/g0v0-team/g0v0-server/pull/97)
 
 :::
 

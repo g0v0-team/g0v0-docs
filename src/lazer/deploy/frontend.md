@@ -44,12 +44,12 @@ R2 存储，并且让前端直接访问头像、封面等静态资源，还需�
 只要你使用 g0v0-server 作为后端并部署前端，就应在前端页面中保留清晰可见的署名，例如页脚、关于页或源码仓库说明中至少包含：
 
 ```text
-GooGuTeam/g0v0-server - https://github.com/GooGuTeam/g0v0-server
+g0v0-team/g0v0-server - https://github.com/g0v0-team/g0v0-server
 ```
 
 建议同时在前端仓库 README 或站点页脚中注明后端项目和开发者来源。
 
-## [gusou-lazer-web](https://github.com/GooGuJiang/gusou-lazer-web)
+## [gusou-lazer-web](https://github.com/g0v0-team/gusou-lazer-web)
 
 gusou-lazer-web 是一个基于 Vite 构建的静态前端，适合部署到 Vercel、Netlify、Cloudflare
 Pages 或自行托管的 NGINX。
@@ -84,7 +84,7 @@ openssl rand -hex 32
 需要替换为上面生成的新密钥。修改后，前端和后端必须保持一致。
 
 先将
-[`GooGuJiang/gusou-lazer-web`](https://github.com/GooGuJiang/gusou-lazer-web)
+[`g0v0-team/gusou-lazer-web`](https://github.com/g0v0-team/gusou-lazer-web)
 fork 到你自己的 GitHub 账号，在你自己的 fork 中修改代码和配置。
 
 在 `.env` 中，至少需要确认以下内容：

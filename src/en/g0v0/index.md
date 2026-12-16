@@ -38,7 +38,7 @@ g0v0! is available for Windows (x64 / ARM64), macOS (Intel / Apple Silicon),
 Linux (x64 / ARM64), Android, and iOS.
 
 Grab the latest build from
-[GitHub Releases](https://github.com/GooGuTeam/g0v0/releases/latest):
+[GitHub Releases](https://github.com/g0v0-team/g0v0/releases/latest):
 
 | Platform              | File                                                                   |
 | :-------------------- | :--------------------------------------------------------------------- |
@@ -61,8 +61,8 @@ To connect the client to your own server, see
 ## Licence
 
 - The code is licensed under the MIT Licence: the upstream portions under
-  [LICENCE-OSU](https://github.com/GooGuTeam/g0v0/blob/v2/LICENCE-OSU), and
+  [LICENCE-OSU](https://github.com/g0v0-team/g0v0/blob/v2/LICENCE-OSU), and
   GooGuTeam's additions under
-  [LICENCE](https://github.com/GooGuTeam/g0v0/blob/v2/LICENCE).
+  [LICENCE](https://github.com/g0v0-team/g0v0/blob/v2/LICENCE).
 - Game resources are derived from the upstream resource repository and are
   licensed under CC-BY-NC 4.0 for non-commercial use only.

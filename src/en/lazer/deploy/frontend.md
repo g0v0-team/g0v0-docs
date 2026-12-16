@@ -51,13 +51,13 @@ and visible attribution in the frontend itself. For example, in the footer, an
 about page, or repository documentation, include at least:
 
 ```text
-GooGuTeam/g0v0-server - https://github.com/GooGuTeam/g0v0-server
+g0v0-team/g0v0-server - https://github.com/g0v0-team/g0v0-server
 ```
 
 It is recommended to also mention the backend project and original developers in
 the frontend repository README or site footer.
 
-## [gusou-lazer-web](https://github.com/GooGuJiang/gusou-lazer-web)
+## [gusou-lazer-web](https://github.com/g0v0-team/gusou-lazer-web)
 
 gusou-lazer-web is a Vite-based static frontend and works well on Vercel,
 Netlify, Cloudflare Pages, or your own NGINX server.
@@ -93,7 +93,7 @@ openssl rand -hex 32
 change it, keep the frontend and backend values consistent.
 
 First, fork
-[`GooGuJiang/gusou-lazer-web`](https://github.com/GooGuJiang/gusou-lazer-web) to
+[`g0v0-team/gusou-lazer-web`](https://github.com/g0v0-team/gusou-lazer-web) to
 your own GitHub account, and make code and configuration changes in your own
 fork.
 

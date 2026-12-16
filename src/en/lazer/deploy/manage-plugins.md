@@ -8,13 +8,13 @@ extend g0v0's functionality.
 ### Official Plugins
 
 We provide a repository
-[g0v0-plugins](https://github.com/GooGuTeam/g0v0-plugins) to host official
+[g0v0-plugins](https://github.com/g0v0-team/g0v0-plugins) to host official
 plugins developed by GooGuTeam.
 
 Clone the repository using git:
 
 ```bash
-git clone https://github.com/GooGuTeam/g0v0-plugins.git
+git clone https://github.com/g0v0-team/g0v0-plugins.git
 ```
 
 Then copy the plugin folders you need to g0v0's `plugins/` directory. Or you can

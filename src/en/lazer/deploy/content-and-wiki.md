@@ -120,7 +120,7 @@ A build file:
       "category": "Client",
       "title": "Spectator mode",
       "message": "Watching a multiplayer room no longer requires a client restart.",
-      "url": "https://github.com/GooGuTeam/g0v0-server/pull/512"
+      "url": "https://github.com/g0v0-team/g0v0-server/pull/512"
     }
   ]
 }

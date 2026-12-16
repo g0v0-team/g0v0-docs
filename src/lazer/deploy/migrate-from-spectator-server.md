@@ -23,7 +23,7 @@ ENABLE_V2_IPC=false
 
 如果你是使用 g0v0-server GitHub 仓库源代码部署的，还需要把相关的 Docker
 Compose 文件和 NGINX 文件回滚到提交
-[1daecd8](https://github.com/GooGuTeam/g0v0-server/commit/1daecd8a46eec8682e9861bb146ad4672205e795)
+[1daecd8](https://github.com/g0v0-team/g0v0-server/commit/1daecd8a46eec8682e9861bb146ad4672205e795)
 
 ```bash
 # 回滚 NGINX
@@ -67,7 +67,7 @@ V2 系列采用了全新的配置格式。所有配置均采用 JSON 且分文�
 需要迁移到 `v2-config` 目录下的相应 JSON 文件中。
 
 我们提供了一个[在线转换器](config-converter.md) 来帮助你将 v1 的 `.env`
-文件转换为 v2 的 JSON 配置文件。你也可以参考[配置文档](https://github.com/GooGuTeam/g0v0.Server.Realtime#configure-the-realtime-server)手动进行迁移。
+文件转换为 v2 的 JSON 配置文件。你也可以参考[配置文档](https://github.com/g0v0-team/g0v0.Server.Realtime#configure-the-realtime-server)手动进行迁移。
 
 ## 修改服务器版本
 

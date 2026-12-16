@@ -62,7 +62,7 @@ to deploy a separate [Frontend Page](./deploy/frontend).
 | [soyokaze!](https://github.com/goodtrailer/soyokaze) |  `14`  |  `soyokaze`   |         ❌         |                ✅                |
 
 Custom rulesets are modified by GooGuTeam to match g0v0. Visit
-[GitHub](https://github.com/GooGuTeam/custom-rulesets/releases/latest) to
+[GitHub](https://github.com/g0v0-team/custom-rulesets/releases/latest) to
 download custom rulesets.
 
 ## License
@@ -70,7 +70,7 @@ download custom rulesets.
 g0v0 is licensed under **GNU Affero General Public License v3.0
 (AGPL-3.0-only)**. Any derivative works, modifications, or deployments **MUST
 clearly attribute** the original author in a prominent place: **GooGuTeam -
-<https://github.com/GooGuTeam/g0v0-server>**
+<https://github.com/g0v0-team/g0v0-server>**
 
 ## Join Discussion
 

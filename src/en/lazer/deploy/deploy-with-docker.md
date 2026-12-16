@@ -15,13 +15,13 @@ configuration files.
 
 You can also fill the configuration files in by hand with the help of the
 [Configurations](../reference/configurations.md) page and the
-[Realtime README](https://github.com/GooGuTeam/g0v0.Server.Realtime#configure-the-realtime-server).
+[Realtime README](https://github.com/g0v0-team/g0v0.Server.Realtime#configure-the-realtime-server).
 
 ## Get NGINX Configuration
 
 ```sh
 mkdir nginx
-curl https://raw.githubusercontent.com/GooGuTeam/g0v0-server/refs/heads/main/nginx/default.conf -o nginx/default.conf
+curl https://raw.githubusercontent.com/g0v0-team/g0v0-server/refs/heads/main/nginx/default.conf -o nginx/default.conf
 ```
 
 ## Create `docker-compose.yml`

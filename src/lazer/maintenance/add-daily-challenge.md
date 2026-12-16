@@ -50,7 +50,7 @@ HSET daily_challenge:%Y-%m-%d allowed_mods [额外Freemod，可选，默认为�
 ## 使用 Auto Daily Challenge 插件
 
 你可以安装官方插件
-[Auto Daily Challenge](https://github.com/GooGuTeam/g0v0-plugins/tree/main/auto_dailychallenge)
+[Auto Daily Challenge](https://github.com/g0v0-team/g0v0-plugins/tree/main/auto_dailychallenge)
 插件来自动填充每日挑战。这个插件会根据
 [上游 Bancho 的难度规则](https://osu.ppy.sh/wiki/zh/Gameplay/Daily_challenge#beatmap-difficulty-range)自动从数据库选择上架谱面，并且每天更新一次。
 

@@ -253,7 +253,7 @@ v2 的鉴权与序列化基础设施；对 上游 API 的扩展则保持上游�
 - 「报告问题」按钮在跳转到 GooGuTeam 的 GitHub
   Issues 页面之前，会先弹出确认对话框。
 - 设置的快速操作中也提供「报告问题」入口，直接打开
-  [GooGuTeam/g0v0](https://github.com/GooGuTeam/g0v0/issues) 的 Issues 页面。
+  [g0v0-team/g0v0](https://github.com/g0v0-team/g0v0/issues) 的 Issues 页面。
 
 ## 更新源
 

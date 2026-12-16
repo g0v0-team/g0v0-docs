@@ -112,7 +112,7 @@ WIKI_FALLBACK_LOCALE=en
       "category": "客户端",
       "title": "旁观模式",
       "message": "观战多人房间不再需要重启客户端。",
-      "url": "https://github.com/GooGuTeam/g0v0-server/pull/512"
+      "url": "https://github.com/g0v0-team/g0v0-server/pull/512"
     }
   ]
 }

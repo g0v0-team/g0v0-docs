@@ -5,19 +5,24 @@
 
 ## Cloning and Related Services
 
-The core repository is `GooGuTeam/g0v0-server`:
+The core repository is `g0v0-team/g0v0-server`:
 
 ```bash
-git clone https://github.com/GooGuTeam/g0v0-server.git
+git clone https://github.com/g0v0-team/g0v0-server.git
 cd g0v0-server
 ```
 
 If you need to test the full client flow, prepare the related services required
 by your target feature:
 
-- [`spectator-server`](https://github.com/GooGuTeam/osu-server-spectator):
-  spectator server, placed under `spectator-server/` at the repository root.
-- [`performance-server`](https://github.com/GooGuTeam/osu-performance-server) or
+- [`g0v0.Server.Realtime`](https://github.com/g0v0-team/g0v0.Server.Realtime)
+  (with its dependency
+  [`g0v0.Server.Common`](https://github.com/g0v0-team/g0v0.Server.Common)): the
+  v2 realtime server for spectating, multiplayer, online status, and
+  notifications. Check out both repositories as sibling directories
+  `g0v0.Server.Common/` and `g0v0.Server.Realtime/`. The old `spectator-server`
+  is deprecated.
+- [`performance-server`](https://github.com/g0v0-team/osu-performance-server) or
   `rosu-pp-py`: performance calculation backend. `rosu-pp-py` is an optional
   dependency group. If your instance uses a standalone performance service,
   start it according to your deployment configuration.

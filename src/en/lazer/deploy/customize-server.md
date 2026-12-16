@@ -273,7 +273,7 @@ remove mods you want. The structure is as follows:
   "0": {  // Game mode ID, check the Supported Rulesets table on the homepage for ID.
     "EZ": {  // mod abbreviation.
       "retries": {
-        "type": "number",  // Type is required. Check https://github.com/GooGuTeam/g0v0-server/blob/main/static/mods.json for field types.
+        "type": "number",  // Type is required. Check https://github.com/g0v0-team/g0v0-server/blob/main/static/mods.json for field types.
         "eq": 2  // The value must equal this value.
       }
     },
@@ -321,12 +321,12 @@ SEASONAL_BACKGROUNDS=["url1","url2","url3"]
 ## Enable Custom Ruleset Support
 
 g0v0 supports custom rulesets. If you want to enable custom ruleset support, go
-to [GitHub](https://github.com/GooGuTeam/custom-rulesets/releases/latest) to
+to [GitHub](https://github.com/g0v0-team/custom-rulesets/releases/latest) to
 download custom rulesets and place them in the `rulesets/` directory.
 
 ## Configure the Wiki, Changelog, and News
 
 The Wiki, Changelog and News overlays of the client are served from Git
-repositories, by default `ppy/osu-wiki` and `GooGuTeam/g0v0-news`. To point them
+repositories, by default `ppy/osu-wiki` and `g0v0-team/g0v0-news`. To point them
 at your own repositories, and to write builds and posts, see
 [Wiki, Changelog, and News](content-and-wiki.md).

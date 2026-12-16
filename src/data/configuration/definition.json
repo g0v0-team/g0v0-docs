@@ -437,7 +437,7 @@
     },
     "CONTENT_REPOSITORY": {
       "$type": "string",
-      "$default": "GooGuTeam/g0v0-news"
+      "$default": "g0v0-team/g0v0-news"
     },
     "CONTENT_BRANCH": {
       "$type": "string",
@@ -514,7 +514,7 @@
     "CLIENT_VERSION_URLS": {
       "$type": "array<string>",
       "$default": [
-        "https://raw.githubusercontent.com/GooGuTeam/g0v0-client-versions/main/version_list.json"
+        "https://raw.githubusercontent.com/g0v0-team/g0v0-client-versions/main/version_list.json"
       ]
     }
   },

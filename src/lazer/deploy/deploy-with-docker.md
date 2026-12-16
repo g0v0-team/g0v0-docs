@@ -13,14 +13,14 @@ v1 使用服务器目录的 `.env` 文件进行配置。Realtime 则需要使用
 建议使用[配置生成器](./config-generator)来生成这些配置文件
 
 你也可以参考[配置](../reference/configurations.md)页面和
-[Realtime 的 README](https://github.com/GooGuTeam/g0v0.Server.Realtime#configure-the-realtime-server)
+[Realtime 的 README](https://github.com/g0v0-team/g0v0.Server.Realtime#configure-the-realtime-server)
 手动填写配置文件。
 
 ## 获取 NGINX 配置
 
 ```sh
 mkdir nginx
-curl https://raw.githubusercontent.com/GooGuTeam/g0v0-server/refs/heads/main/nginx/default.conf -o nginx/default.conf
+curl https://raw.githubusercontent.com/g0v0-team/g0v0-server/refs/heads/main/nginx/default.conf -o nginx/default.conf
 ```
 
 ## 创建 `docker-compose.yml`

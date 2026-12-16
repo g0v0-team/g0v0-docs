@@ -8,7 +8,7 @@ covers the development environment, project structure, routers, authentication,
 database, migrations, services, tasks, logging, error handling, quality checks,
 and PR conventions.
 
-This documentation follows the latest `main` branch of GooGuTeam/g0v0-server. If
+This documentation follows the latest `main` branch of g0v0-team/g0v0-server. If
 this section conflicts with the plugin development documentation, use this
 section for core code and use [Plugin Development](../plugin/) for plugin code.
 

@@ -3,7 +3,7 @@
 The lazer client does not natively support connecting to a server via command
 line (`-devserver`) like stable. Therefore, to connect to your server, you need
 to use a custom lazer client modified by
-us—[g0v0!](https://github.com/GooGuTeam/g0v0), or use
+us—[g0v0!](https://github.com/g0v0-team/g0v0), or use
 [LazerAuthlibInjection](https://github.com/MingxuanGame/LazerAuthlibInjection)
 to inject the connection configuration into the client.
 
@@ -17,7 +17,7 @@ platform.
 1. **Download g0v0!**
 
    Download the latest version of the g0v0! client from
-   [GitHub Releases](https://github.com/GooGuTeam/g0v0/releases/latest).
+   [GitHub Releases](https://github.com/g0v0-team/g0v0/releases/latest).
 
 2. **Configure the Server URL**
 

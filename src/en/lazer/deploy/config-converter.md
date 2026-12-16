@@ -5,7 +5,7 @@ import ConfigConverter from '../../../../.vitepress/theme/components/ConfigConve
 # Config Converter
 
 Convert the `.env` configuration file of
-[g0v0-server v1](https://github.com/GooGuTeam/g0v0-server) into the set of
+[g0v0-server v1](https://github.com/g0v0-team/g0v0-server) into the set of
 `config/*.json` files required by g0v0 server v2, with a one-click bundled
 download.
 
@@ -38,10 +38,12 @@ by one.
 - `REDIS_URL` is converted into the `host:port` format that v2 expects (the
   `redis://` scheme and any embedded password are stripped).
 - v2-only settings (such as the replay upload concurrency and multiplayer room
-  limits in `realtime.json`, or the chat limits in `chat.json`) are generated
-  with their defaults and can be tuned in the collapsible "Other v2 settings"
-  section below the input box. See the
-  [g0v0.Server.Realtime README](https://github.com/GooGuTeam/g0v0.Server.Realtime#configure-the-realtime-server)
+  limits in `realtime.json`, the chat limits in `chat.json`, registration limits
+  in `registration.json`, and `beatmap_download.json` / `beatmap_search.json`)
+  are generated with their defaults; some can be tuned in the collapsible "Other
+  v2 settings" section below the input box. See
+  [v2 Configurations](../reference/v2-configurations) and the
+  [g0v0.Server.Realtime README](https://github.com/g0v0-team/g0v0.Server.Realtime#configure-the-realtime-server)
   for the full field reference.
 - `config/chat.json` is optional: when the file is absent, all chat limits use
   the defaults from osu-web.

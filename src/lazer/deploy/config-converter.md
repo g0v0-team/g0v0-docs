@@ -4,7 +4,7 @@ import ConfigConverter from '../../../.vitepress/theme/components/ConfigConverte
 
 # 配置转换器
 
-将 [g0v0-server v1](https://github.com/GooGuTeam/g0v0-server) 的 `.env`
+将 [g0v0-server v1](https://github.com/g0v0-team/g0v0-server) 的 `.env`
 配置文件一键转换为 g0v0 server v2 所需的一系列 `config/*.json`
 配置文件，并支持打包下载。
 

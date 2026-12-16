@@ -278,7 +278,7 @@ export default defineConfig({
   },
 
   themeConfig: {
-    socialLinks: [{ icon: 'github', link: 'https://github.com/GooGuTeam' }],
+    socialLinks: [{ icon: 'github', link: 'https://github.com/g0v0-team' }],
     logo: '/favicon.ico',
 
     footer: {
@@ -294,16 +294,16 @@ export default defineConfig({
             // other languages
             locale = filePath.split('/')[0] // get the locale from the path
           }
-          return `https://github.com/GooGuTeam/g0v0-docs/edit/main/src/data/v2-configuration/${locale}.js`
+          return `https://github.com/g0v0-team/g0v0-docs/edit/main/src/data/v2-configuration/${locale}.js`
         } else if (filePath.endsWith('configurations.md')) {
           let locale = 'zh-CN'
           if (!filePath.startsWith('lazer/')) {
             // other languages
             locale = filePath.split('/')[0] // get the locale from the path
           }
-          return `https://github.com/GooGuTeam/g0v0-docs/edit/main/src/data/configuration/${locale}.js`
+          return `https://github.com/g0v0-team/g0v0-docs/edit/main/src/data/configuration/${locale}.js`
         } else {
-          return `https://github.com/GooGuTeam/g0v0-docs/edit/main/src/${filePath}`
+          return `https://github.com/g0v0-team/g0v0-docs/edit/main/src/${filePath}`
         }
       },
       text: '在 GitHub 上编辑此页',

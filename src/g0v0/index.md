@@ -26,7 +26,7 @@ Autopilot 特殊规则集，以及额外的界面与玩法功能。
 g0v0! 支持 Windows（x64 / ARM64）、macOS（Intel / Apple Silicon）、Linux（x64 /
 ARM64）、Android 与 iOS。
 
-前往 [GitHub Releases](https://github.com/GooGuTeam/g0v0/releases/latest)
+前往 [GitHub Releases](https://github.com/g0v0-team/g0v0/releases/latest)
 下载最新版本：
 
 | 平台                   | 文件                                                               |
@@ -48,6 +48,6 @@ Linux）内置自动更新，安装后会自动跟随新版本；也可以在设
 ## 许可
 
 - 代码采用 MIT 许可：上游部分见
-  [LICENCE-OSU](https://github.com/GooGuTeam/g0v0/blob/v2/LICENCE-OSU)，GooGuTeam 新增部分见
-  [LICENCE](https://github.com/GooGuTeam/g0v0/blob/v2/LICENCE)。
+  [LICENCE-OSU](https://github.com/g0v0-team/g0v0/blob/v2/LICENCE-OSU)，GooGuTeam 新增部分见
+  [LICENCE](https://github.com/g0v0-team/g0v0/blob/v2/LICENCE)。
 - 游戏资源源自上游资源仓库，采用 CC-BY-NC 4.0 许可，仅限非商业使用。

@@ -1,6 +1,6 @@
 # 通过 lazer 客户端连接到服务器
 
-lazer 客户端本身不支持像 stable 那样通过命令行 (`-devserver`) 连接到服务器。因此，若想连接到你的服务器，你需要使用经由我们修改的自定义的 lazer 客户端——[g0v0!](https://github.com/GooGuTeam/g0v0)
+lazer 客户端本身不支持像 stable 那样通过命令行 (`-devserver`) 连接到服务器。因此，若想连接到你的服务器，你需要使用经由我们修改的自定义的 lazer 客户端——[g0v0!](https://github.com/g0v0-team/g0v0)
 或者使用
 [LazerAuthlibInjection](https://github.com/MingxuanGame/LazerAuthlibInjection)
 来注入客户端的连接配置。
@@ -13,7 +13,7 @@ lazer 客户端本身不支持像 stable 那样通过命令行 (`-devserver`) �
 
 1. **下载 g0v0!**
 
-   从 [GitHub Releases](https://github.com/GooGuTeam/g0v0/releases/latest)
+   从 [GitHub Releases](https://github.com/g0v0-team/g0v0/releases/latest)
    下载最新版本的 g0v0! 客户端。
 
 2. **配置服务器 URL**

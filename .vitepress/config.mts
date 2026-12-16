@@ -1,4 +1,6 @@
+import { fileURLToPath, URL } from 'node:url'
 import { defineConfig } from 'vitepress'
+import tailwindcss from '@tailwindcss/vite'
 import checker from 'vite-plugin-checker'
 
 // https://vitepress.dev/reference/site-config
@@ -7,10 +9,16 @@ export default defineConfig({
   // relative to `srcDir`, let's point it back to public
   vite: {
     plugins: [
+      tailwindcss(),
       checker({
         vueTsc: true,
       }),
     ],
+    resolve: {
+      alias: {
+        '@': fileURLToPath(new URL('./theme', import.meta.url)),
+      },
+    },
     publicDir: '../public',
   },
   locales: {

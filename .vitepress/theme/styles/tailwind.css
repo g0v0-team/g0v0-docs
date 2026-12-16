@@ -1,0 +1,376 @@
+@import 'tailwindcss' source(none);
+
+@source "../Layout.vue";
+@source "../components";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * UI design tokens mapped onto the existing VitePress / Gusou Lazer
+ * theme variables, so components follow light/dark mode and the brand colour
+ * automatically.
+ */
+:root {
+  --radius: 0.625rem;
+
+  --background: var(--vp-c-bg);
+  --foreground: var(--vp-c-text-1);
+  --card: var(--card-bg, var(--vp-c-bg-soft));
+  --card-foreground: var(--vp-c-text-1);
+  --popover: var(--card-bg, var(--vp-c-bg-elv));
+  --popover-foreground: var(--vp-c-text-1);
+  --primary: var(--vp-c-brand-1);
+  --primary-foreground: #ffffff;
+  --secondary: var(--vp-c-bg-soft);
+  --secondary-foreground: var(--vp-c-text-1);
+  --muted: var(--vp-c-bg-soft);
+  --muted-foreground: var(--vp-c-text-2);
+  --accent: var(--vp-c-bg-soft);
+  --accent-foreground: var(--vp-c-text-1);
+  --destructive: var(--vp-c-danger-1, #e5484d);
+  --destructive-foreground: #ffffff;
+  --border: var(--border-color, var(--vp-c-divider));
+  --input: var(--border-color, var(--vp-c-divider));
+  --ring: var(--vp-c-brand-1);
+}
+
+@theme inline {
+  --font-sans: var(--vp-font-family-base);
+  --font-mono: var(--vp-font-family-mono);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+/* Reka UI supplies interaction and state; these styles follow the docs theme. */
+@layer components {
+  .g0v0-card {
+    @apply flex flex-col gap-4 overflow-hidden rounded-xl bg-card py-4 text-sm text-card-foreground ring-1 ring-foreground/10;
+  }
+
+  .g0v0-card-header {
+    @apply grid items-start gap-1 rounded-t-xl px-4;
+  }
+
+  .g0v0-card-header.border-b {
+    @apply pb-4;
+  }
+
+  .g0v0-card-title {
+    @apply text-base leading-snug font-medium;
+  }
+
+  .g0v0-card-description {
+    @apply text-sm text-muted-foreground;
+  }
+
+  .g0v0-card-content {
+    @apply px-4;
+  }
+
+  .g0v0-badge {
+    @apply inline-flex h-5 w-fit shrink-0 items-center gap-1 rounded-full border border-transparent bg-primary px-2 py-0.5 text-xs font-medium whitespace-nowrap text-primary-foreground;
+  }
+
+  .g0v0-badge[data-variant='secondary'] {
+    @apply bg-secondary text-secondary-foreground;
+  }
+
+  .g0v0-badge[data-variant='outline'] {
+    @apply border-border bg-transparent text-foreground;
+  }
+
+  .g0v0-badge[data-variant='destructive'] {
+    @apply bg-destructive/10 text-destructive dark:bg-destructive/20;
+  }
+
+  .g0v0-button {
+    @apply inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-transparent bg-primary px-3 text-sm font-medium whitespace-nowrap text-primary-foreground transition-colors outline-none hover:bg-primary/90 focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50;
+  }
+
+  .g0v0-button[data-variant='outline'] {
+    @apply border-border bg-background text-foreground hover:bg-muted dark:bg-input/30 dark:hover:bg-input/50;
+  }
+
+  .g0v0-button[data-variant='secondary'] {
+    @apply bg-secondary text-secondary-foreground hover:bg-secondary/80;
+  }
+
+  .g0v0-button[data-variant='ghost'] {
+    @apply bg-transparent text-foreground hover:bg-muted dark:hover:bg-muted/50;
+  }
+
+  .g0v0-field-control {
+    @apply w-full min-w-0 rounded-lg border border-input bg-transparent px-3 text-base transition-colors outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 disabled:cursor-not-allowed disabled:bg-input/50 disabled:opacity-50 dark:bg-input/30 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 dark:disabled:bg-input/80;
+  }
+
+  input.g0v0-field-control {
+    @apply h-10 py-2;
+  }
+
+  textarea.g0v0-field-control {
+    @apply field-sizing-content min-h-24 py-2.5;
+  }
+
+  .g0v0-checkbox {
+    @apply inline-flex size-5 shrink-0 items-center justify-center rounded-[5px] border border-input transition-colors outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-50 dark:bg-input/30;
+  }
+
+  .g0v0-checkbox[data-state='checked'],
+  .g0v0-checkbox[data-state='indeterminate'] {
+    @apply border-primary bg-primary text-primary-foreground dark:bg-primary;
+  }
+
+  .g0v0-switch {
+    @apply inline-flex h-6 w-11 shrink-0 items-center rounded-full border border-transparent bg-input transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-50;
+  }
+
+  .g0v0-switch[data-state='checked'] {
+    @apply bg-primary;
+  }
+
+  .g0v0-switch-thumb {
+    @apply pointer-events-none block size-5 rounded-full bg-background transition-transform dark:bg-foreground;
+  }
+
+  .g0v0-switch-thumb[data-state='checked'] {
+    @apply translate-x-5 bg-primary-foreground dark:bg-primary-foreground;
+  }
+
+  .g0v0-tabs-list {
+    @apply inline-flex items-center justify-center rounded-lg bg-muted p-0.75;
+  }
+
+  .g0v0-tabs-trigger {
+    @apply relative inline-flex flex-1 items-center justify-center gap-1.5 rounded-md border border-transparent px-1.5 py-0.5 text-sm font-medium whitespace-nowrap text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-50;
+  }
+
+  .g0v0-tabs-trigger[data-state='active'] {
+    @apply bg-background text-foreground shadow-sm dark:border-input dark:bg-input/30;
+  }
+
+  .g0v0-tabs-content:not([hidden]) {
+    @apply flex flex-col;
+  }
+
+  .g0v0-select-trigger {
+    @apply flex h-10 w-full items-center justify-between gap-1.5 rounded-lg border border-input bg-background px-3 text-left outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-50;
+  }
+
+  .g0v0-select-trigger > span:first-child {
+    @apply truncate;
+  }
+
+  .g0v0-select-content {
+    @apply z-50 min-w-36 overflow-hidden rounded-lg bg-popover text-popover-foreground shadow-md ring-1 ring-foreground/10;
+  }
+
+  .g0v0-select-item {
+    @apply flex cursor-default items-center justify-between gap-2 rounded-md px-2 py-2 outline-none select-none data-disabled:opacity-50 data-highlighted:bg-accent data-highlighted:text-accent-foreground;
+  }
+
+  .g0v0-select-scroll {
+    @apply flex cursor-default items-center justify-center bg-popover py-1;
+  }
+
+  /* Keep the configuration tools in the same type scale as the surrounding docs. */
+  .g0v0-config-tool {
+    @apply flex min-w-0 flex-col gap-4 text-base leading-relaxed sm:gap-5;
+  }
+
+  .g0v0-config-tool .g0v0-card {
+    @apply gap-3 text-base;
+  }
+
+  .g0v0-config-tool .g0v0-card-header,
+  .g0v0-config-tool .g0v0-card-content {
+    @apply px-3 sm:px-4;
+  }
+
+  .g0v0-config-tool .g0v0-card-header.border-b {
+    @apply pb-3;
+  }
+
+  .g0v0-config-tool .g0v0-card-title {
+    @apply text-lg leading-snug font-semibold;
+  }
+
+  .g0v0-config-title-icon {
+    @apply flex size-8 shrink-0 items-center justify-center rounded-lg;
+  }
+
+  .g0v0-config-tool .g0v0-card-description {
+    @apply text-base leading-relaxed;
+  }
+
+  .g0v0-config-tool .g0v0-button {
+    @apply h-auto min-h-9 max-w-full px-2.5 py-1.5 leading-snug whitespace-normal sm:px-3;
+  }
+
+  .g0v0-config-tool .g0v0-tabs-list {
+    @apply items-stretch p-1;
+  }
+
+  .g0v0-config-tool .g0v0-tabs-trigger {
+    @apply min-h-8 min-w-0 px-2.5 py-1 leading-snug;
+  }
+
+  .g0v0-config-tool .g0v0-file-tabs {
+    @apply w-full flex-wrap justify-start gap-1.5 p-1.5;
+  }
+
+  .g0v0-config-tool .g0v0-file-tabs > .g0v0-tabs-trigger {
+    @apply flex-none px-3 py-1.5 font-mono;
+  }
+
+  .g0v0-config-tool .g0v0-field-control,
+  .g0v0-config-tool .g0v0-select-trigger {
+    @apply leading-relaxed;
+  }
+}
+
+/*
+ * VitePress `.vp-doc` styles are unlayered and therefore take precedence over
+ * Tailwind utilities inside markdown content. Neutralise the element-level
+ * rules that would leak into the embedded controls, scoped under
+ * `.g0v0-ui` so regular documentation markdown keeps the VitePress look.
+ */
+.vp-doc .g0v0-ui p {
+  margin: 0;
+}
+
+.vp-doc .g0v0-ui ul,
+.vp-doc .g0v0-ui ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.vp-doc .g0v0-ui li + li {
+  margin-top: 0;
+}
+
+/* Keep styles for the interactive reference tables separate from Markdown tables. */
+.vp-doc .g0v0-table table {
+  display: table;
+  width: 100%;
+  margin: 0;
+  overflow: visible;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+.vp-doc .g0v0-table tr {
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  background-color: transparent;
+  transition: background-color 0.15s;
+}
+
+.vp-doc .g0v0-table tbody tr:last-child {
+  border-bottom: 0;
+}
+
+.vp-doc .g0v0-table thead tr {
+  background-color: var(--vp-c-bg-soft);
+}
+
+.vp-doc .g0v0-table tbody tr:hover {
+  background-color: color-mix(in srgb, var(--vp-c-bg-soft) 60%, transparent);
+}
+
+.vp-doc .g0v0-table tbody tr.g0v0-group-row,
+.vp-doc .g0v0-table tbody tr.g0v0-group-row:hover {
+  background-color: color-mix(in srgb, var(--vp-c-bg-soft) 75%, transparent);
+}
+
+.vp-doc .g0v0-table th,
+.vp-doc .g0v0-table td {
+  border: 0;
+  padding: 0.65rem 0.875rem;
+  vertical-align: top;
+}
+
+.vp-doc .g0v0-table th {
+  color: var(--vp-c-text-2);
+  font-weight: 500;
+  font-size: 0.875rem;
+  white-space: nowrap;
+  text-align: start;
+}
+
+/* Dynamic code previews rendered by the converter / generator components. */
+.g0v0-ui .code-preview {
+  background-color: var(--vp-code-block-bg);
+  color: var(--vp-code-block-color, var(--vp-c-text-1));
+}
+
+.g0v0-config-tool .code-preview pre {
+  margin: 0;
+  padding: 0.875rem 1rem;
+  font-size: var(--vp-code-font-size);
+  line-height: var(--vp-code-line-height);
+  tab-size: 2;
+}
+
+.g0v0-ui .code-preview code {
+  font-family: var(--vp-font-family-mono);
+  white-space: pre;
+}
+
+/* JSON / env token colours matching the site's Shiki github light/dark palette. */
+.g0v0-ui .code-preview code .tok-key {
+  color: #0550ae;
+}
+
+.g0v0-ui .code-preview code .tok-str {
+  color: #0a3069;
+}
+
+.g0v0-ui .code-preview code .tok-lit,
+.g0v0-ui .code-preview code .tok-num {
+  color: #cf222e;
+}
+
+.g0v0-ui .code-preview code .tok-comment {
+  color: #6e7781;
+}
+
+.dark .g0v0-ui .code-preview code .tok-key {
+  color: #79c0ff;
+}
+
+.dark .g0v0-ui .code-preview code .tok-str {
+  color: #a5d6ff;
+}
+
+.dark .g0v0-ui .code-preview code .tok-lit,
+.dark .g0v0-ui .code-preview code .tok-num {
+  color: #79c0ff;
+}
+
+.dark .g0v0-ui .code-preview code .tok-comment {
+  color: #8b949e;
+}

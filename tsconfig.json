@@ -3,6 +3,9 @@
     "target": "ESNext",
     "module": "ESNext",
     "moduleResolution": "bundler",
+    "paths": {
+      "@/*": ["./.vitepress/theme/*"]
+    },
     "lib": ["ESNext", "DOM"],
     "strict": true,
     "jsx": "preserve",

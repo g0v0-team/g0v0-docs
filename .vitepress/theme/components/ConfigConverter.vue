@@ -2,6 +2,37 @@
 import { computed, reactive, ref } from 'vue'
 import { useData } from 'vitepress'
 import {
+  Check,
+  ChevronRight,
+  Copy,
+  Download,
+  FileCode2,
+  FlaskConical,
+  Info,
+  Package,
+  Search,
+  Settings2,
+  Trash2,
+  TriangleAlert,
+  Upload,
+} from '@lucide/vue'
+import {
+  CheckboxIndicator,
+  CheckboxRoot,
+  CollapsibleContent,
+  CollapsibleRoot,
+  CollapsibleTrigger,
+  FieldControl,
+  FieldRoot,
+  Primitive,
+  Label,
+  TabsContent,
+  TabsList,
+  TabsRoot,
+  TabsTrigger,
+  useToastManager,
+} from 'reka-ui'
+import {
   DEFAULT_OPTIONS,
   convertEnvToV2,
   highlightJson,
@@ -11,6 +42,7 @@ import {
 import { createZipBlob } from './config-converter/zip'
 
 const { lang } = useData()
+const { add: notify } = useToastManager()
 const zh = computed(() => lang.value.toLowerCase().startsWith('zh'))
 
 const STRINGS = {
@@ -33,7 +65,7 @@ const STRINGS = {
     hostPlaylistLimit: 'Host playlist item limit',
     guestPlaylistLimit: 'Guest playlist item limit',
     multiplayerDisconnectGracePeriod: 'Disconnect grace period (hh:mm:ss)',
-    tournamentRoomRetentionPeriod: 'Tournament room retention (hh:mm:ss)',
+    tournamentRoomRetentionPeriod: 'Tournament room retention period (hh:mm:ss)',
     maxActiveTournamentRooms: 'Max active tournament rooms per user',
     sentryEnvironment: 'Sentry environment tag',
     sentryTracesSampleRate: 'Sentry trace sample rate (0–1)',
@@ -54,12 +86,20 @@ const STRINGS = {
       'Put these files into the config/ directory of your g0v0 server v2 (e.g. g0v0.Server.Realtime).',
     downloadAll: 'Download all (.zip)',
     copy: 'Copy',
+    copied: 'Copied',
+    copyFailed: 'Copy failed — please copy manually.',
+    downloaded: 'File downloaded',
+    zipDownloaded: 'Bundle downloaded',
     download: 'Download',
     emptyInput:
       'Paste or upload your v1 .env above — the defaults below are used for missing values.',
     convertedTitle: 'Converted variables',
+    convertedHint: 'Mapping between v1 .env variables and their v2 config targets.',
+    convertCount: '{n} variables',
     convertedFile: 'v2 target',
     convertedEnv: 'v1 .env variable',
+    searchPlaceholder: 'Filter variables or targets…',
+    noResults: 'No matching variables.',
     unmappedTitle: 'Variables without a v2 counterpart',
     unknownTitle: 'Unrecognized variables',
     unknownHint:
@@ -109,11 +149,19 @@ const STRINGS = {
     outputHint: '将这些文件放入 g0v0 server v2（例如 g0v0.Server.Realtime）的 config/ 目录中。',
     downloadAll: '打包下载全部 (.zip)',
     copy: '复制',
+    copied: '已复制',
+    copyFailed: '复制失败，请手动复制。',
+    downloaded: '文件已下载',
+    zipDownloaded: '压缩包已下载',
     download: '下载',
     emptyInput: '在上方粘贴或上传 v1 的 .env——缺失的变量将使用默认值。',
     convertedTitle: '已转换的变量',
+    convertedHint: 'v1 .env 变量与其对应的 v2 配置目标之间的映射。',
+    convertCount: '{n} 个变量',
     convertedFile: 'v2 目标',
     convertedEnv: 'v1 .env 变量',
+    searchPlaceholder: '筛选变量或目标…',
+    noResults: '没有匹配的变量。',
     unmappedTitle: '没有 v2 对应项的变量',
     unknownTitle: '未识别的变量',
     unknownHint: '这些变量不属于已知的 v1 .env 配置项，请检查拼写。',
@@ -253,14 +301,60 @@ const CHAT_NUMBER_FIELDS = [
   'privateMessageWindowSeconds',
 ] as const
 
+type NumericOptionKey =
+  | (typeof REALTIME_NUMBER_FIELDS)[number]
+  | (typeof CHAT_NUMBER_FIELDS)[number]
+  | 'sentryTracesSampleRate'
+
+type StringOptionKey =
+  | 'postgresqlConnectionString'
+  | 'multiplayerDisconnectGracePeriod'
+  | 'tournamentRoomRetentionPeriod'
+  | 'sentryEnvironment'
+
 const envText = ref('')
 const activeFile = ref(0)
 const showOther = ref(false)
+const mappingQuery = ref('')
+const copied = ref(false)
 const opts = reactive({ ...DEFAULT_OPTIONS })
 
 const result = computed(() => convertEnvToV2(envText.value, opts))
 const hasInput = computed(() => envText.value.trim().length > 0)
 const fileHtml = computed(() => result.value.files.map(f => highlightJson(toJsonText(f.json))))
+
+const filteredMappingRows = computed(() => {
+  const query = mappingQuery.value.trim().toLowerCase()
+  if (!query) return MAPPING_ROWS
+  return MAPPING_ROWS.filter(
+    row => row.env.toLowerCase().includes(query) || row.target.toLowerCase().includes(query)
+  )
+})
+
+const mappingCount = computed(() =>
+  t.value.convertCount.replace('{n}', String(MAPPING_ROWS.length))
+)
+
+function setStringOption(key: StringOptionKey, value: string | number) {
+  opts[key] = String(value)
+}
+
+function setNumericOption(key: NumericOptionKey, value: string | number) {
+  const parsed = typeof value === 'number' ? value : Number.parseFloat(value)
+  opts[key] = Number.isFinite(parsed) ? parsed : 0
+}
+
+function setLegacyDatabase(value: boolean | 'indeterminate') {
+  opts.useLegacyDatabase = value === true
+}
+
+function setSaveReplays(value: boolean | 'indeterminate') {
+  opts.saveReplays = value === true
+}
+
+function setSentrySendDefaultPii(value: boolean | 'indeterminate') {
+  opts.sentrySendDefaultPii = value === true
+}
 
 function unmappedNote(name: string): string {
   const note = UNMAPPED_NOTES[name]
@@ -289,18 +383,19 @@ function resetOther() {
   Object.assign(opts, DEFAULT_OPTIONS)
 }
 
-function downloadBlob(blob: Blob, filename: string) {
+function downloadBlob(blob: Blob, filename: string, message: string) {
   const url = URL.createObjectURL(blob)
   const anchor = document.createElement('a')
   anchor.href = url
   anchor.download = filename
   anchor.click()
   URL.revokeObjectURL(url)
+  notify({ title: message, status: 'success' })
 }
 
 function downloadFile(file: ConvertedConfig) {
   const blob = new Blob([toJsonText(file.json)], { type: 'application/json' })
-  downloadBlob(blob, file.name)
+  downloadBlob(blob, file.name, t.value.downloaded)
 }
 
 function downloadZip() {
@@ -311,592 +406,510 @@ function downloadZip() {
       data: encoder.encode(toJsonText(f.json)),
     }))
   )
-  downloadBlob(blob, 'g0v0-v2-config.zip')
+  downloadBlob(blob, 'g0v0-v2-config.zip', t.value.zipDownloaded)
+}
+
+let copiedTimer: ReturnType<typeof setTimeout> | undefined
+
+async function copyActiveFile() {
+  const file = result.value.files[activeFile.value]
+  if (!file) return
+  try {
+    await navigator.clipboard.writeText(toJsonText(file.json))
+    copied.value = true
+    notify({ title: t.value.copied, status: 'success' })
+    if (copiedTimer) clearTimeout(copiedTimer)
+    copiedTimer = setTimeout(() => {
+      copied.value = false
+    }, 1500)
+  } catch {
+    notify({ title: t.value.copyFailed, status: 'error' })
+  }
 }
 </script>
 
 <template>
-  <div class="config-converter">
-    <div class="cc-card">
-      <div class="cc-card-head">
-        <h3 class="cc-card-title">{{ t.inputTitle }}</h3>
-        <div class="cc-toolbar">
-          <button class="cc-btn cc-btn-soft" type="button" @click="triggerFileInput">
+  <div class="g0v0-ui g0v0-config-tool">
+    <div class="g0v0-card py-0">
+      <div class="g0v0-card-header border-b pt-4">
+        <div class="g0v0-card-title flex items-center gap-2">
+          <span class="g0v0-config-title-icon bg-primary/10 text-primary">
+            <FileCode2 class="size-5" />
+          </span>
+          {{ t.inputTitle }}
+        </div>
+        <div class="g0v0-card-description">{{ t.inputHint }}</div>
+      </div>
+      <div class="g0v0-card-content flex flex-col gap-3 pb-4">
+        <div class="flex flex-wrap items-center gap-2">
+          <Primitive
+            as="button"
+            class="g0v0-button"
+            data-variant="outline"
+            type="button"
+            @click="triggerFileInput"
+          >
+            <Upload class="size-4" />
             {{ t.upload }}
-          </button>
-          <button class="cc-btn cc-btn-soft" type="button" @click="envText = SAMPLE_ENV">
+          </Primitive>
+          <Primitive
+            as="button"
+            class="g0v0-button"
+            data-variant="secondary"
+            type="button"
+            @click="envText = SAMPLE_ENV"
+          >
+            <FlaskConical class="size-4" />
             {{ t.sample }}
-          </button>
-          <button class="cc-btn cc-btn-soft" type="button" @click="envText = ''">
+          </Primitive>
+          <Primitive
+            as="button"
+            class="g0v0-button"
+            data-variant="ghost"
+            type="button"
+            @click="envText = ''"
+          >
+            <Trash2 class="size-4" />
             {{ t.clear }}
-          </button>
+          </Primitive>
           <input
             ref="fileInput"
-            class="cc-file-input"
+            class="hidden"
             type="file"
             accept=".env,.txt,text/plain"
             @change="selectFile"
           />
         </div>
-      </div>
-      <p class="cc-hint">{{ t.inputHint }}</p>
-      <textarea
-        v-model="envText"
-        class="cc-input"
-        rows="12"
-        spellcheck="false"
-        placeholder="MYSQL_HOST=localhost&#10;MYSQL_PORT=3306&#10;..."
-      ></textarea>
-    </div>
-
-    <div class="cc-card">
-      <button class="cc-collapse-head" type="button" @click="showOther = !showOther">
-        <span class="cc-chevron" :class="{ open: showOther }"></span>
-        <span class="cc-card-title">{{ t.otherTitle }}</span>
-        <span class="cc-collapse-hint">{{ t.otherHint }}</span>
-      </button>
-
-      <div v-show="showOther" class="cc-other-body">
-        <h4 class="cc-group-title">{{ t.generalSection }}</h4>
-        <label class="cc-check">
-          <input v-model="opts.useLegacyDatabase" type="checkbox" />
-          <span>{{ t.useLegacyDatabase }}</span>
-        </label>
-        <label v-if="!opts.useLegacyDatabase" class="cc-field cc-field-wide">
-          <span class="cc-label">{{ t.postgresqlConnectionString }}</span>
-          <input
-            v-model="opts.postgresqlConnectionString"
-            type="text"
-            class="cc-text"
+        <FieldRoot>
+          <FieldControl
+            v-model="envText"
+            as="textarea"
+            :aria-label="t.inputTitle"
+            class="g0v0-field-control min-h-48 resize-y font-mono sm:min-h-56"
             spellcheck="false"
+            placeholder="MYSQL_HOST=localhost&#10;MYSQL_PORT=3306&#10;..."
           />
-        </label>
-
-        <h4 class="cc-group-title">{{ t.realtimeSection }}</h4>
-        <label class="cc-check">
-          <input v-model="opts.saveReplays" type="checkbox" />
-          <span>{{ t.saveReplays }}</span>
-        </label>
-        <div class="cc-grid">
-          <label v-for="field in REALTIME_NUMBER_FIELDS" :key="field" class="cc-field">
-            <span class="cc-label">{{ t[field] }}</span>
-            <input v-model.number="opts[field]" type="number" min="0" class="cc-text" />
-          </label>
-          <label class="cc-field">
-            <span class="cc-label">{{ t.multiplayerDisconnectGracePeriod }}</span>
-            <input
-              v-model="opts.multiplayerDisconnectGracePeriod"
-              type="text"
-              class="cc-text"
-              placeholder="00:00:30"
-              spellcheck="false"
-            />
-          </label>
-          <label class="cc-field">
-            <span class="cc-label">{{ t.tournamentRoomRetentionPeriod }}</span>
-            <input
-              v-model="opts.tournamentRoomRetentionPeriod"
-              type="text"
-              class="cc-text"
-              placeholder="00:30:00"
-              spellcheck="false"
-            />
-          </label>
-          <label class="cc-field">
-            <span class="cc-label">{{ t.sentryEnvironment }}</span>
-            <input
-              v-model="opts.sentryEnvironment"
-              type="text"
-              class="cc-text"
-              spellcheck="false"
-            />
-          </label>
-          <label class="cc-field">
-            <span class="cc-label">{{ t.sentryTracesSampleRate }}</span>
-            <input
-              v-model.number="opts.sentryTracesSampleRate"
-              type="number"
-              min="0"
-              max="1"
-              step="0.05"
-              class="cc-text"
-            />
-          </label>
-        </div>
-        <label class="cc-check">
-          <input v-model="opts.sentrySendDefaultPii" type="checkbox" />
-          <span>{{ t.sentrySendDefaultPii }}</span>
-        </label>
-
-        <h4 class="cc-group-title">{{ t.chatSection }}</h4>
-        <div class="cc-grid">
-          <label v-for="field in CHAT_NUMBER_FIELDS" :key="field" class="cc-field">
-            <span class="cc-label">{{ t[field] }}</span>
-            <input v-model.number="opts[field]" type="number" min="0" class="cc-text" />
-          </label>
-        </div>
-
-        <div class="cc-other-actions">
-          <button class="cc-btn cc-btn-soft" type="button" @click="resetOther">
-            {{ t.resetDefaults }}
-          </button>
-        </div>
+        </FieldRoot>
       </div>
     </div>
 
-    <div class="cc-card">
-      <div class="cc-card-head">
-        <h3 class="cc-card-title">{{ t.outputTitle }}</h3>
-        <button class="cc-btn cc-btn-primary" type="button" @click="downloadZip">
-          {{ t.downloadAll }}
-        </button>
-      </div>
-      <p class="cc-hint">{{ t.outputHint }}</p>
-      <p v-if="!hasInput" class="cc-empty">{{ t.emptyInput }}</p>
-
-      <div class="cc-tabs-row">
-        <div class="cc-tabs" role="tablist">
+    <div class="g0v0-card py-1">
+      <CollapsibleRoot v-model:open="showOther">
+        <CollapsibleTrigger as-child>
           <button
+            type="button"
+            class="g0v0-card-content flex w-full cursor-pointer items-center gap-2 rounded-lg py-3 text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+          >
+            <ChevronRight
+              class="size-5 shrink-0 text-muted-foreground transition-transform duration-200"
+              :class="showOther && 'rotate-90'"
+            />
+            <Settings2 class="size-5 shrink-0 text-primary" />
+            <span class="text-base font-medium">{{ t.otherTitle }}</span>
+            <span class="ml-auto text-sm text-muted-foreground max-sm:hidden">
+              {{ t.otherHint }}
+            </span>
+          </button>
+        </CollapsibleTrigger>
+        <CollapsibleContent>
+          <div class="g0v0-card-content flex flex-col gap-4 border-t py-4">
+            <div class="flex flex-col gap-3">
+              <div class="font-semibold text-foreground">
+                {{ t.generalSection }}
+              </div>
+              <div class="flex items-center gap-2">
+                <CheckboxRoot
+                  id="cc-legacy-db"
+                  class="g0v0-checkbox"
+                  :model-value="opts.useLegacyDatabase"
+                  @update:model-value="setLegacyDatabase"
+                >
+                  <CheckboxIndicator><Check class="size-4" /></CheckboxIndicator>
+                </CheckboxRoot>
+                <Label for="cc-legacy-db" class="cursor-pointer text-sm font-normal">
+                  {{ t.useLegacyDatabase }}
+                </Label>
+              </div>
+              <FieldRoot v-if="!opts.useLegacyDatabase" class="flex flex-col gap-1.5">
+                <Label for="cc-pg-dsn" class="text-sm font-normal text-muted-foreground">
+                  {{ t.postgresqlConnectionString }}
+                </Label>
+                <FieldControl
+                  id="cc-pg-dsn"
+                  class="g0v0-field-control font-mono text-sm"
+                  spellcheck="false"
+                  :model-value="opts.postgresqlConnectionString"
+                  @update:model-value="
+                    value => setStringOption('postgresqlConnectionString', value)
+                  "
+                />
+              </FieldRoot>
+            </div>
+
+            <div class="flex flex-col gap-3">
+              <div class="font-semibold text-foreground">
+                {{ t.realtimeSection }}
+              </div>
+              <div class="flex items-center gap-2">
+                <CheckboxRoot
+                  id="cc-save-replays"
+                  class="g0v0-checkbox"
+                  :model-value="opts.saveReplays"
+                  @update:model-value="setSaveReplays"
+                >
+                  <CheckboxIndicator><Check class="size-4" /></CheckboxIndicator>
+                </CheckboxRoot>
+                <Label for="cc-save-replays" class="cursor-pointer text-sm font-normal">
+                  {{ t.saveReplays }}
+                </Label>
+              </div>
+              <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                <FieldRoot
+                  v-for="field in REALTIME_NUMBER_FIELDS"
+                  :key="field"
+                  class="flex flex-col gap-1.5"
+                >
+                  <Label :for="`cc-${field}`" class="text-sm font-normal text-muted-foreground">
+                    {{ t[field] }}
+                  </Label>
+                  <FieldControl
+                    :id="`cc-${field}`"
+                    type="number"
+                    min="0"
+                    class="g0v0-field-control font-mono text-sm"
+                    :model-value="opts[field]"
+                    @update:model-value="value => setNumericOption(field, value)"
+                  />
+                </FieldRoot>
+                <FieldRoot class="flex flex-col gap-1.5">
+                  <Label for="cc-grace" class="text-sm font-normal text-muted-foreground">
+                    {{ t.multiplayerDisconnectGracePeriod }}
+                  </Label>
+                  <FieldControl
+                    id="cc-grace"
+                    class="g0v0-field-control font-mono text-sm"
+                    placeholder="00:00:30"
+                    spellcheck="false"
+                    :model-value="opts.multiplayerDisconnectGracePeriod"
+                    @update:model-value="
+                      value => setStringOption('multiplayerDisconnectGracePeriod', value)
+                    "
+                  />
+                </FieldRoot>
+                <FieldRoot class="flex flex-col gap-1.5">
+                  <Label for="cc-room-retention" class="text-sm font-normal text-muted-foreground">
+                    {{ t.tournamentRoomRetentionPeriod }}
+                  </Label>
+                  <FieldControl
+                    id="cc-room-retention"
+                    class="g0v0-field-control font-mono text-sm"
+                    placeholder="00:30:00"
+                    spellcheck="false"
+                    :model-value="opts.tournamentRoomRetentionPeriod"
+                    @update:model-value="
+                      value => setStringOption('tournamentRoomRetentionPeriod', value)
+                    "
+                  />
+                </FieldRoot>
+                <FieldRoot class="flex flex-col gap-1.5">
+                  <Label for="cc-sentry-env" class="text-sm font-normal text-muted-foreground">
+                    {{ t.sentryEnvironment }}
+                  </Label>
+                  <FieldControl
+                    id="cc-sentry-env"
+                    class="g0v0-field-control font-mono text-sm"
+                    spellcheck="false"
+                    :model-value="opts.sentryEnvironment"
+                    @update:model-value="value => setStringOption('sentryEnvironment', value)"
+                  />
+                </FieldRoot>
+                <FieldRoot class="flex flex-col gap-1.5">
+                  <Label for="cc-sentry-rate" class="text-sm font-normal text-muted-foreground">
+                    {{ t.sentryTracesSampleRate }}
+                  </Label>
+                  <FieldControl
+                    id="cc-sentry-rate"
+                    type="number"
+                    min="0"
+                    max="1"
+                    step="0.05"
+                    class="g0v0-field-control font-mono text-sm"
+                    :model-value="opts.sentryTracesSampleRate"
+                    @update:model-value="value => setNumericOption('sentryTracesSampleRate', value)"
+                  />
+                </FieldRoot>
+              </div>
+              <div class="flex items-center gap-2">
+                <CheckboxRoot
+                  id="cc-sentry-pii"
+                  class="g0v0-checkbox"
+                  :model-value="opts.sentrySendDefaultPii"
+                  @update:model-value="setSentrySendDefaultPii"
+                >
+                  <CheckboxIndicator><Check class="size-4" /></CheckboxIndicator>
+                </CheckboxRoot>
+                <Label for="cc-sentry-pii" class="cursor-pointer text-sm font-normal">
+                  {{ t.sentrySendDefaultPii }}
+                </Label>
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-3">
+              <div class="font-semibold text-foreground">
+                {{ t.chatSection }}
+              </div>
+              <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                <FieldRoot
+                  v-for="field in CHAT_NUMBER_FIELDS"
+                  :key="field"
+                  class="flex flex-col gap-1.5"
+                >
+                  <Label :for="`cc-${field}`" class="text-sm font-normal text-muted-foreground">
+                    {{ t[field] }}
+                  </Label>
+                  <FieldControl
+                    :id="`cc-${field}`"
+                    type="number"
+                    min="0"
+                    class="g0v0-field-control font-mono text-sm"
+                    :model-value="opts[field]"
+                    @update:model-value="value => setNumericOption(field, value)"
+                  />
+                </FieldRoot>
+              </div>
+            </div>
+
+            <div>
+              <Primitive
+                as="button"
+                class="g0v0-button"
+                data-variant="outline"
+                type="button"
+                @click="resetOther"
+              >
+                <Trash2 class="size-4" />
+                {{ t.resetDefaults }}
+              </Primitive>
+            </div>
+          </div>
+        </CollapsibleContent>
+      </CollapsibleRoot>
+    </div>
+
+    <div class="g0v0-card py-0">
+      <div class="g0v0-card-header border-b pt-4">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div class="flex flex-col gap-1.5">
+            <div class="g0v0-card-title flex items-center gap-2">
+              <span class="g0v0-config-title-icon bg-primary/10 text-primary">
+                <Package class="size-5" />
+              </span>
+              {{ t.outputTitle }}
+            </div>
+            <div class="g0v0-card-description">{{ t.outputHint }}</div>
+          </div>
+          <Primitive as="button" class="g0v0-button" type="button" @click="downloadZip">
+            <Package class="size-4 shrink-0" />
+            {{ t.downloadAll }}
+          </Primitive>
+        </div>
+      </div>
+      <div class="g0v0-card-content flex flex-col gap-3 pb-4">
+        <div
+          v-if="!hasInput"
+          class="flex items-center gap-2 rounded-lg border border-dashed px-3 py-2.5 text-sm text-muted-foreground"
+        >
+          <Info class="size-5 shrink-0" />
+          <span>{{ t.emptyInput }}</span>
+        </div>
+
+        <TabsRoot
+          class="flex flex-col gap-3"
+          :model-value="String(activeFile)"
+          @update:model-value="value => (activeFile = Number(value))"
+        >
+          <TabsList class="g0v0-tabs-list g0v0-file-tabs">
+            <TabsTrigger
+              v-for="(file, index) in result.files"
+              :key="file.name"
+              :value="String(index)"
+              class="g0v0-tabs-trigger"
+            >
+              {{ file.name }}
+            </TabsTrigger>
+          </TabsList>
+          <div class="flex flex-wrap items-center justify-end gap-1.5">
+            <Primitive
+              as="button"
+              class="g0v0-button"
+              data-variant="outline"
+              type="button"
+              @click="copyActiveFile"
+            >
+              <Check v-if="copied" class="size-4 text-green-600 dark:text-green-400" />
+              <Copy v-else class="size-4" />
+              {{ copied ? t.copied : t.copy }}
+            </Primitive>
+            <Primitive
+              as="button"
+              class="g0v0-button"
+              data-variant="outline"
+              type="button"
+              @click="downloadFile(result.files[activeFile])"
+            >
+              <Download class="size-4" />
+              {{ t.download }}
+            </Primitive>
+          </div>
+
+          <TabsContent
             v-for="(file, index) in result.files"
             :key="file.name"
-            class="cc-tab"
-            :class="{ active: activeFile === index }"
-            type="button"
-            role="tab"
-            @click="activeFile = index"
+            :value="String(index)"
+            class="g0v0-tabs-content mt-0 gap-2"
           >
-            {{ file.name }}
-          </button>
+            <div class="code-preview overflow-hidden rounded-lg border">
+              <pre class="max-h-[520px] overflow-auto"><code v-html="fileHtml[index]"></code></pre>
+            </div>
+            <div
+              v-if="file.name === 'chat.json'"
+              class="flex items-start gap-1.5 text-sm text-muted-foreground"
+            >
+              <Info class="mt-0.5 size-4 shrink-0" />
+              <span>{{ t.chatNote }}</span>
+            </div>
+          </TabsContent>
+        </TabsRoot>
+      </div>
+    </div>
+
+    <div
+      v-if="result.warnings.length"
+      role="alert"
+      class="grid grid-cols-[auto_1fr] items-start gap-x-2 gap-y-1 rounded-lg border border-destructive/40 bg-destructive/5 px-3 py-2.5 text-sm leading-relaxed text-destructive"
+    >
+      <TriangleAlert class="row-span-2 mt-0.5 size-5" aria-hidden="true" />
+      <div class="col-start-2 font-medium">{{ t.warningsTitle }}</div>
+      <div class="col-start-2 flex flex-col gap-1">
+        <div v-for="warning in result.warnings" :key="warning" class="flex items-start gap-2">
+          <span class="mt-1.5 size-1 shrink-0 rounded-full bg-current opacity-60" />
+          <span>{{ warning === 'STORAGE_SETTINGS' ? t.storageWarning : warning }}</span>
         </div>
-        <button
-          class="cc-btn cc-btn-mini"
-          type="button"
-          @click="downloadFile(result.files[activeFile])"
-        >
-          {{ t.download }}
-        </button>
       </div>
+    </div>
 
-      <div
-        v-for="(file, index) in result.files"
-        v-show="activeFile === index"
-        :key="file.name"
-        class="cc-block-wrap"
-      >
-        <div class="language-json">
-          <button title="Copy Code" class="copy"></button>
-          <span class="lang">json</span>
-          <pre tabindex="0" dir="ltr"><code v-html="fileHtml[index]"></code></pre>
+    <div class="g0v0-card py-0">
+      <div class="g0v0-card-header border-b pt-4">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div class="flex flex-col gap-1.5">
+            <div class="g0v0-card-title flex items-center gap-2">
+              <span class="g0v0-config-title-icon bg-primary/10 text-primary">
+                <Search class="size-5" />
+              </span>
+              {{ t.convertedTitle }}
+              <span data-variant="secondary" class="g0v0-badge font-mono font-normal">
+                {{ mappingCount }}
+              </span>
+            </div>
+            <div class="g0v0-card-description">{{ t.convertedHint }}</div>
+          </div>
+          <FieldRoot class="relative w-64 max-sm:w-full">
+            <Search
+              class="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+            />
+            <FieldControl
+              v-model="mappingQuery"
+              class="g0v0-field-control pl-9 text-sm"
+              :aria-label="t.searchPlaceholder"
+              :placeholder="t.searchPlaceholder"
+            />
+          </FieldRoot>
         </div>
-        <p v-if="file.name === 'chat.json'" class="cc-hint">{{ t.chatNote }}</p>
+      </div>
+      <div class="g0v0-card-content pb-4">
+        <div class="g0v0-table overflow-hidden rounded-lg border">
+          <div class="max-h-[520px] overflow-auto">
+            <table>
+              <thead class="sticky top-0 z-10 bg-muted/90 backdrop-blur">
+                <tr>
+                  <th scope="col" class="pl-4">{{ t.convertedEnv }}</th>
+                  <th scope="col" class="pr-4">{{ t.convertedFile }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="row in filteredMappingRows" :key="row.env">
+                  <td class="pl-4">
+                    <span class="rounded bg-muted px-1.5 py-0.5 font-mono text-sm">
+                      {{ row.env }}
+                    </span>
+                  </td>
+                  <td class="pr-4 font-mono text-sm whitespace-normal">{{ row.target }}</td>
+                </tr>
+                <tr v-if="filteredMappingRows.length === 0">
+                  <td colspan="2">
+                    <div class="py-6 text-center text-sm text-muted-foreground">
+                      {{ t.noResults }}
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
       </div>
     </div>
 
-    <div v-if="result.warnings.length" class="cc-card cc-alert">
-      <h3 class="cc-card-title">{{ t.warningsTitle }}</h3>
-      <ul>
-        <li v-for="warning in result.warnings" :key="warning">
-          {{ warning === 'STORAGE_SETTINGS' ? t.storageWarning : warning }}
-        </li>
-      </ul>
-    </div>
-
-    <div class="cc-card">
-      <h3 class="cc-card-title">{{ t.convertedTitle }}</h3>
-      <div class="cc-table-wrap">
-        <table class="cc-table">
-          <thead>
-            <tr>
-              <th>{{ t.convertedEnv }}</th>
-              <th>{{ t.convertedFile }}</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="row in MAPPING_ROWS" :key="row.env">
-              <td>
-                <code>{{ row.env }}</code>
-              </td>
-              <td>
-                <code>{{ row.target }}</code>
-              </td>
-            </tr>
-          </tbody>
-        </table>
+    <div v-if="result.unmapped.length || result.unknown.length" class="g0v0-card py-0">
+      <div class="g0v0-card-header border-b pt-4">
+        <div class="g0v0-card-title flex items-center gap-2">
+          <span class="g0v0-config-title-icon bg-amber-500/10 text-amber-600 dark:text-amber-400">
+            <TriangleAlert class="size-5" />
+          </span>
+          {{ t.unmappedTitle }}
+          <span
+            v-if="result.unmapped.length"
+            data-variant="secondary"
+            class="g0v0-badge font-mono font-normal"
+          >
+            {{ result.unmapped.length }}
+          </span>
+        </div>
       </div>
-    </div>
+      <div class="g0v0-card-content flex flex-col gap-4 pb-4">
+        <div v-if="result.unmapped.length" class="flex flex-col gap-2">
+          <div class="flex flex-wrap gap-1.5">
+            <div
+              v-for="name in result.unmapped"
+              :key="name"
+              class="inline-flex flex-wrap items-center gap-1.5 rounded-md border bg-muted/40 px-2 py-1"
+            >
+              <span class="font-mono text-sm">{{ name }}</span>
+              <span v-if="unmappedNote(name)" class="text-sm text-muted-foreground">
+                — {{ unmappedNote(name) }}
+              </span>
+            </div>
+          </div>
+        </div>
 
-    <div v-if="result.unmapped.length || result.unknown.length" class="cc-card">
-      <template v-if="result.unmapped.length">
-        <h3 class="cc-card-title">{{ t.unmappedTitle }}</h3>
-        <ul class="cc-var-list">
-          <li v-for="name in result.unmapped" :key="name">
-            <code>{{ name }}</code>
-            <span v-if="unmappedNote(name)" class="cc-var-note"> — {{ unmappedNote(name) }}</span>
-          </li>
-        </ul>
-      </template>
-      <template v-if="result.unknown.length">
-        <h3 class="cc-card-title">{{ t.unknownTitle }}</h3>
-        <p class="cc-hint">{{ t.unknownHint }}</p>
-        <ul class="cc-var-list">
-          <li v-for="name in result.unknown" :key="name">
-            <code>{{ name }}</code>
-          </li>
-        </ul>
-      </template>
+        <div v-if="result.unknown.length" class="flex flex-col gap-2">
+          <div class="flex items-center gap-2 text-base font-medium">
+            {{ t.unknownTitle }}
+            <span data-variant="destructive" class="g0v0-badge font-mono font-normal">
+              {{ result.unknown.length }}
+            </span>
+          </div>
+          <div class="text-sm text-muted-foreground">{{ t.unknownHint }}</div>
+          <div class="flex flex-wrap gap-1.5">
+            <div
+              v-for="name in result.unknown"
+              :key="name"
+              class="rounded-md border border-destructive/30 bg-destructive/5 px-2 py-1 font-mono text-sm text-destructive"
+            >
+              {{ name }}
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 </template>
-
-<style scoped>
-.config-converter {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-  margin: 16px 0;
-}
-
-.cc-card {
-  background: var(--card-bg, var(--vp-c-bg-soft));
-  border: 1px solid var(--border-color, var(--vp-c-divider));
-  border-radius: 12px;
-  padding: 16px 20px;
-}
-
-.cc-card-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.cc-card-title {
-  margin: 0;
-  font-size: 16px;
-  font-weight: 600;
-  border: none;
-}
-
-.cc-hint {
-  margin: 6px 0 10px;
-  font-size: 13px;
-  color: var(--text-secondary, var(--vp-c-text-2));
-}
-
-.cc-empty {
-  margin: 0 0 10px;
-  font-size: 13px;
-  color: var(--vp-c-text-3);
-  font-style: italic;
-}
-
-.cc-toolbar {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.cc-file-input {
-  display: none;
-}
-
-.cc-btn {
-  display: inline-flex;
-  align-items: center;
-  border: 1px solid transparent;
-  border-radius: 8px;
-  padding: 5px 14px;
-  font-size: 13px;
-  font-weight: 500;
-  line-height: 1.4;
-  cursor: pointer;
-  transition:
-    background-color 0.2s,
-    color 0.2s,
-    border-color 0.2s;
-}
-
-.cc-btn-primary {
-  background: var(--vp-c-brand-1);
-  color: #fff;
-}
-
-.cc-btn-primary:hover {
-  background: var(--vp-c-brand-2);
-}
-
-.cc-btn-soft {
-  background: var(--vp-c-bg-soft);
-  border-color: var(--border-color, var(--vp-c-divider));
-  color: var(--vp-c-text-1);
-}
-
-.cc-btn-soft:hover {
-  border-color: var(--vp-c-brand-1);
-  color: var(--vp-c-brand-1);
-}
-
-.cc-btn-mini {
-  padding: 3px 10px;
-  font-size: 12px;
-  background: var(--vp-c-bg-soft);
-  border-color: var(--border-color, var(--vp-c-divider));
-  color: var(--vp-c-text-1);
-  align-self: center;
-}
-
-.cc-btn-mini:hover {
-  border-color: var(--vp-c-brand-1);
-  color: var(--vp-c-brand-1);
-}
-
-.cc-collapse-head {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  width: 100%;
-  background: transparent;
-  border: none;
-  padding: 0;
-  cursor: pointer;
-  text-align: left;
-  color: inherit;
-}
-
-.cc-chevron {
-  width: 0;
-  height: 0;
-  border-left: 6px solid var(--vp-c-text-2);
-  border-top: 5px solid transparent;
-  border-bottom: 5px solid transparent;
-  transition: transform 0.2s;
-  flex-shrink: 0;
-}
-
-.cc-chevron.open {
-  transform: rotate(90deg);
-}
-
-.cc-collapse-hint {
-  font-size: 13px;
-  color: var(--text-secondary, var(--vp-c-text-2));
-  font-weight: 400;
-  margin-left: auto;
-}
-
-.cc-other-body {
-  margin-top: 14px;
-  padding-top: 12px;
-  border-top: 1px dashed var(--border-color, var(--vp-c-divider));
-}
-
-.cc-group-title {
-  margin: 12px 0 8px;
-  font-size: 13px;
-  font-weight: 600;
-  font-family: var(--vp-font-family-mono, monospace);
-  color: var(--vp-c-brand-1);
-}
-
-.cc-check {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 13px;
-  margin: 6px 0;
-  cursor: pointer;
-}
-
-.cc-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-  gap: 10px 16px;
-  margin: 8px 0;
-}
-
-.cc-field {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  font-size: 13px;
-}
-
-.cc-field-wide {
-  margin: 6px 0;
-}
-
-.cc-label {
-  color: var(--text-secondary, var(--vp-c-text-2));
-}
-
-.cc-text {
-  box-sizing: border-box;
-  width: 100%;
-  font-size: 13px;
-  padding: 5px 10px;
-  border-radius: 6px;
-  border: 1px solid var(--border-color, var(--vp-c-divider));
-  background: var(--vp-c-bg);
-  color: var(--vp-c-text-1);
-  font-family: var(--vp-font-family-mono, monospace);
-}
-
-.cc-text:focus {
-  outline: none;
-  border-color: var(--vp-c-brand-1);
-}
-
-.cc-other-actions {
-  margin-top: 12px;
-}
-
-.cc-input {
-  width: 100%;
-  box-sizing: border-box;
-  resize: vertical;
-  font-family: var(--vp-font-family-mono, monospace);
-  font-size: 13px;
-  line-height: 1.5;
-  padding: 10px 12px;
-  border-radius: 8px;
-  border: 1px solid var(--border-color, var(--vp-c-divider));
-  background: var(--vp-c-bg);
-  color: var(--vp-c-text-1);
-}
-
-.cc-input:focus {
-  outline: none;
-  border-color: var(--vp-c-brand-1);
-}
-
-.cc-tabs-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  flex-wrap: wrap;
-  margin: 8px 0 12px;
-}
-
-.cc-tabs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.cc-tab {
-  border: 1px solid var(--border-color, var(--vp-c-divider));
-  background: transparent;
-  color: var(--vp-c-text-2);
-  border-radius: 8px;
-  padding: 4px 12px;
-  font-size: 13px;
-  font-family: var(--vp-font-family-mono, monospace);
-  cursor: pointer;
-  transition:
-    color 0.2s,
-    border-color 0.2s,
-    background-color 0.2s;
-}
-
-.cc-tab:hover {
-  color: var(--vp-c-brand-1);
-  border-color: var(--vp-c-brand-1);
-}
-
-.cc-tab.active {
-  background: var(--vp-c-brand-1);
-  border-color: var(--vp-c-brand-1);
-  color: #fff;
-}
-
-.cc-block-wrap :deep(div[class*='language-']) {
-  margin: 0;
-}
-
-.cc-table-wrap {
-  overflow-x: auto;
-}
-
-.cc-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 13px;
-}
-
-.cc-table th,
-.cc-table td {
-  border: none;
-  border-bottom: 1px solid var(--border-color, var(--vp-c-divider));
-  padding: 6px 10px;
-  text-align: left;
-  vertical-align: top;
-}
-
-.cc-table th {
-  font-weight: 600;
-  color: var(--vp-c-text-1);
-}
-
-.cc-table code {
-  font-size: 12px;
-  background: var(--vp-c-bg-soft);
-  padding: 1px 6px;
-  border-radius: 4px;
-}
-
-.cc-var-list {
-  margin: 8px 0 0;
-  padding-left: 0;
-  list-style: none;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 16px;
-  font-size: 13px;
-}
-
-.cc-var-list code {
-  font-size: 12px;
-  background: var(--vp-c-bg-soft);
-  padding: 1px 6px;
-  border-radius: 4px;
-}
-
-.cc-var-note {
-  color: var(--text-secondary, var(--vp-c-text-2));
-}
-
-.cc-alert {
-  border-color: var(--vp-c-warning-1, #e0a800);
-}
-</style>
-
-<style>
-/* JSON token colors for the dynamic code blocks (shiki github light/dark palette). */
-.language-json code .tok-key {
-  color: #0550ae;
-}
-
-.language-json code .tok-str {
-  color: #0a3069;
-}
-
-.language-json code .tok-lit,
-.language-json code .tok-num {
-  color: #cf222e;
-}
-
-.dark .language-json code .tok-key {
-  color: #79c0ff;
-}
-
-.dark .language-json code .tok-str {
-  color: #a5d6ff;
-}
-
-.dark .language-json code .tok-lit,
-.dark .language-json code .tok-num {
-  color: #79c0ff;
-}
-</style>

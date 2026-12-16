@@ -10,6 +10,34 @@
 
 import { computed, reactive, ref } from 'vue'
 import { useData } from 'vitepress'
+import {
+  Braces,
+  Check,
+  ChevronRight,
+  ChevronsDown,
+  ChevronsUp,
+  Copy,
+  Download,
+  FileInput,
+  FileKey2,
+  Info,
+  Package,
+  RotateCcw,
+  X,
+} from '@lucide/vue'
+import {
+  CollapsibleContent,
+  CollapsibleRoot,
+  CollapsibleTrigger,
+  FieldControl,
+  FieldRoot,
+  Primitive,
+  TabsContent,
+  TabsList,
+  TabsRoot,
+  TabsTrigger,
+  useToastManager,
+} from 'reka-ui'
 import { highlightJson, toJsonText } from './config-converter/convert'
 import { createZipBlob } from './config-converter/zip'
 import ConfigField from './config-generator/ConfigField.vue'
@@ -38,6 +66,7 @@ const props = defineProps<{
 }>()
 
 const { lang } = useData()
+const { add: notify } = useToastManager()
 const zh = computed(() => lang.value.toLowerCase().startsWith('zh'))
 
 const STRINGS = {
@@ -69,11 +98,12 @@ const STRINGS = {
       'config/chat.json is optional: when the file is absent every chat limit falls back to the osu-web default.',
     copy: 'Copy',
     copied: 'Copied',
+    copyFailed: 'Copy failed — please copy manually.',
+    downloaded: 'File downloaded',
+    zipDownloaded: 'Bundle downloaded',
     download: 'Download',
     downloadEnv: 'Download .env',
     downloadAll: 'Download all (.zip)',
-    converterHint:
-      'Already have a v1 `.env`? The config converter turns it into v2 files automatically.',
   },
   zh: {
     intro:
@@ -103,10 +133,12 @@ const STRINGS = {
       'config/chat.json 是可选文件：不放入该文件时，所有聊天限制将使用来自 osu-web 的默认值。',
     copy: '复制',
     copied: '已复制',
+    copyFailed: '复制失败，请手动复制。',
+    downloaded: '文件已下载',
+    zipDownloaded: '压缩包已下载',
     download: '下载',
     downloadEnv: '下载 .env',
     downloadAll: '打包下载全部 (.zip)',
-    converterHint: '已经有 v1 的 `.env`？可以使用配置转换器一键转换为 v2 配置文件。',
   },
 } as const
 
@@ -132,17 +164,17 @@ const openV1 = reactive<Record<string, boolean>>(
 const envText = computed(() => serializeEnv(groups.value, v1))
 const envHtml = computed(() => highlightEnv(envText.value))
 
-function nonBool(fields: Field[]) {
-  return fields.filter(field => field.kind !== 'bool')
-}
-
-function boolFields(fields: Field[]) {
-  return fields.filter(field => field.kind === 'bool')
-}
-
 function isChanged(field: Field): boolean {
   const value = v1[field.key]
   return typeof field.def === 'boolean' ? value !== field.def : String(value) !== String(field.def)
+}
+
+function changedCount(fields: Field[]): number {
+  return fields.filter(isChanged).length
+}
+
+function setGroupOpen(key: string, open: boolean) {
+  openV1[key] = open
 }
 
 function toggleAllV1(open: boolean) {
@@ -153,6 +185,7 @@ function resetV1() {
   const defaults = createState(groups.value)
   for (const key of Object.keys(defaults)) v1[key] = defaults[key]
   importMessage.value = ''
+  notify({ title: t.value.reset, status: 'success' })
 }
 
 const showImport = ref(false)
@@ -164,7 +197,10 @@ function doImport() {
   importMessage.value = count
     ? t.value.importApplied.replace('{n}', String(count))
     : t.value.importEmpty
-  if (count) showImport.value = false
+  if (count) {
+    showImport.value = false
+    notify({ title: importMessage.value, status: 'success' })
+  }
 }
 
 function closeImport() {
@@ -191,12 +227,44 @@ const activeFile = ref(0)
 const files = computed(() => buildV2Files(v2Model.value, v2, storageType.value, storageOptions))
 const fileHtml = computed(() => files.value.map(file => highlightJson(toJsonText(file.json))))
 
-function nonBoolV2(fields: Field[]) {
-  return fields.filter(field => field.kind !== 'bool')
+const STORAGE_FILE = 'storage.json'
+const openV2 = reactive<Record<string, boolean>>({
+  ...Object.fromEntries(v2Model.value.sections.map(section => [section.key, false])),
+  [STORAGE_FILE]: false,
+})
+
+function isV2Changed(file: string, field: Field): boolean {
+  const value = v2[file]?.[field.key]
+  return typeof field.def === 'boolean' ? value !== field.def : String(value) !== String(field.def)
 }
 
-function boolV2(fields: Field[]) {
-  return fields.filter(field => field.kind === 'bool')
+function changedCountV2(file: string, fields: Field[]): number {
+  return fields.filter(field => isV2Changed(file, field)).length
+}
+
+function isStorageChanged(type: string, field: Field): boolean {
+  const value = storageOptions[type]?.[field.key]
+  return typeof field.def === 'boolean' ? value !== field.def : String(value) !== String(field.def)
+}
+
+const storageFields = computed(() => v2Model.value.storage.optionFields[storageType.value] ?? [])
+const storageChangedCount = computed(
+  () =>
+    (storageType.value !== (v2Model.value.storage.types[0] ?? 'Local') ? 1 : 0) +
+    storageFields.value.filter(field => isStorageChanged(storageType.value, field)).length
+)
+const storageFieldCount = computed(() => storageFields.value.length + 1)
+
+function setSectionOpen(key: string, open: boolean) {
+  openV2[key] = open
+}
+
+function toggleAllV2(open: boolean) {
+  for (const key of Object.keys(openV2)) openV2[key] = open
+}
+
+function onModeTab(value: unknown) {
+  mode.value = value === 'v2' ? 'v2' : 'v1'
 }
 
 const GENERAL_FILE = 'general.json'
@@ -224,10 +292,6 @@ function visibleV2Fields(section: Group): Field[] {
   })
 }
 
-function onStorageTypeChange(event: Event) {
-  storageType.value = (event.target as HTMLSelectElement).value
-}
-
 function resetV2() {
   const defaults = createSectionsState(v2Model.value.sections)
   for (const file of Object.keys(defaults)) {
@@ -240,6 +304,7 @@ function resetV2() {
       storageOptions[type][key] = storageDefaults[type][key]
     }
   }
+  notify({ title: t.value.reset, status: 'success' })
 }
 
 /* -------------------------------------------------------------------------- */
@@ -253,31 +318,37 @@ async function copyText(text: string, key: string) {
   try {
     await navigator.clipboard.writeText(text)
     copied.value = key
+    notify({ title: t.value.copied, status: 'success' })
     if (copiedTimer) clearTimeout(copiedTimer)
     copiedTimer = setTimeout(() => {
       if (copied.value === key) copied.value = ''
     }, 1500)
   } catch {
-    /* clipboard unavailable (e.g. insecure context) — ignore */
+    notify({ title: t.value.copyFailed, status: 'error' })
   }
 }
 
-function downloadBlob(blob: Blob, filename: string) {
+function downloadBlob(blob: Blob, filename: string, message: string) {
   const url = URL.createObjectURL(blob)
   const anchor = document.createElement('a')
   anchor.href = url
   anchor.download = filename
   anchor.click()
   URL.revokeObjectURL(url)
+  notify({ title: message, status: 'success' })
 }
 
 function downloadEnv() {
-  downloadBlob(new Blob([envText.value], { type: 'text/plain' }), '.env')
+  downloadBlob(new Blob([envText.value], { type: 'text/plain' }), '.env', t.value.downloaded)
 }
 
 function downloadFile(index: number) {
   const file = files.value[index]
-  downloadBlob(new Blob([toJsonText(file.json)], { type: 'application/json' }), file.name)
+  downloadBlob(
+    new Blob([toJsonText(file.json)], { type: 'application/json' }),
+    file.name,
+    t.value.downloaded
+  )
 }
 
 function downloadZip() {
@@ -289,615 +360,473 @@ function downloadZip() {
         data: encoder.encode(toJsonText(file.json)),
       }))
     ),
-    'g0v0-v2-config.zip'
+    'g0v0-v2-config.zip',
+    t.value.zipDownloaded
   )
 }
 </script>
 
 <template>
-  <div class="config-generator">
-    <div class="cg-card">
-      <div class="cg-mode-tabs" role="tablist">
-        <button
-          class="cg-tab"
-          :class="{ active: mode === 'v1' }"
-          type="button"
-          role="tab"
-          @click="mode = 'v1'"
-        >
+  <div class="g0v0-ui g0v0-config-tool">
+    <TabsRoot :model-value="mode" @update:model-value="onModeTab">
+      <TabsList class="g0v0-tabs-list w-full max-w-md">
+        <TabsTrigger value="v1" class="g0v0-tabs-trigger min-w-0 whitespace-normal">
+          <FileKey2 class="size-4 shrink-0" />
           {{ t.tabV1 }}
-        </button>
-        <button
-          class="cg-tab"
-          :class="{ active: mode === 'v2' }"
-          type="button"
-          role="tab"
-          @click="mode = 'v2'"
-        >
+        </TabsTrigger>
+        <TabsTrigger value="v2" class="g0v0-tabs-trigger min-w-0 whitespace-normal">
+          <Braces class="size-4 shrink-0" />
           {{ t.tabV2 }}
-        </button>
-      </div>
-      <p class="cg-hint">{{ t.intro }}</p>
-    </div>
-
+        </TabsTrigger>
+      </TabsList>
+    </TabsRoot>
     <!-- v1 ------------------------------------------------------------------ -->
     <template v-if="mode === 'v1'">
-      <div class="cg-card">
-        <div class="cg-card-head">
-          <h3 class="cg-card-title">{{ t.v1Title }}</h3>
-          <div class="cg-toolbar">
-            <button class="cg-btn cg-btn-soft" type="button" @click="showImport = !showImport">
-              {{ t.importEnv }}
-            </button>
-            <button class="cg-btn cg-btn-soft" type="button" @click="toggleAllV1(true)">
-              {{ t.expandAll }}
-            </button>
-            <button class="cg-btn cg-btn-soft" type="button" @click="toggleAllV1(false)">
-              {{ t.collapseAll }}
-            </button>
-            <button class="cg-btn cg-btn-soft" type="button" @click="resetV1">
-              {{ t.reset }}
-            </button>
-          </div>
-        </div>
-        <p class="cg-hint">{{ t.v1Hint }}</p>
-
-        <div v-if="showImport" class="cg-import">
-          <textarea
-            v-model="importText"
-            class="cg-input"
-            rows="5"
-            spellcheck="false"
-            :placeholder="t.importPlaceholder"
-          ></textarea>
-          <div class="cg-import-actions">
-            <button class="cg-btn cg-btn-primary" type="button" @click="doImport">
-              {{ t.importApply }}
-            </button>
-            <button class="cg-btn cg-btn-soft" type="button" @click="closeImport">
-              {{ t.cancel }}
-            </button>
-            <span v-if="importMessage" class="cg-msg">{{ importMessage }}</span>
-          </div>
-        </div>
-
-        <section v-for="group in groups" :key="group.key" class="cg-group">
-          <button
-            class="cg-group-head"
-            type="button"
-            @click="openV1[group.key] = !openV1[group.key]"
-          >
-            <span class="cg-chevron" :class="{ open: openV1[group.key] }"></span>
-            <span class="cg-group-name">{{ group.name }}</span>
-            <code class="cg-key">{{ group.key }}</code>
-            <span class="cg-group-count">{{ group.fields.length }}</span>
-          </button>
-
-          <div v-show="openV1[group.key]" class="cg-group-body">
-            <p v-if="group.description" class="cg-hint">{{ group.description }}</p>
-
-            <div class="cg-checks">
-              <ConfigField
-                v-for="field in boolFields(group.fields)"
-                :key="field.key"
-                v-model="v1[field.key]"
-                :kind="field.kind"
-                :label="field.label"
-                :hint="field.key"
-                :class="{ changed: isChanged(field) }"
-              />
+      <div class="g0v0-card py-0">
+        <div class="g0v0-card-header border-b pt-4">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div class="flex flex-col gap-1.5">
+              <div class="g0v0-card-title flex items-center gap-2">
+                <span class="g0v0-config-title-icon bg-primary/10 text-primary">
+                  <FileKey2 class="size-5" />
+                </span>
+                {{ t.v1Title }}
+              </div>
+              <div class="g0v0-card-description">{{ t.v1Hint }}</div>
             </div>
-
-            <div class="cg-grid">
-              <ConfigField
-                v-for="field in nonBool(group.fields)"
-                :key="field.key"
-                v-model="v1[field.key]"
-                :kind="field.kind"
-                :label="field.label"
-                :hint="field.key"
-                :enum-values="field.enumValues"
-                :class="{ changed: isChanged(field) }"
-              />
+            <div class="flex flex-wrap items-center gap-1.5">
+              <Primitive
+                as="button"
+                class="g0v0-button"
+                data-variant="outline"
+                type="button"
+                @click="showImport = !showImport"
+              >
+                <FileInput class="size-4 shrink-0" />
+                {{ t.importEnv }}
+              </Primitive>
+              <Primitive
+                as="button"
+                class="g0v0-button"
+                data-variant="outline"
+                type="button"
+                @click="toggleAllV1(true)"
+              >
+                <ChevronsDown class="size-4 shrink-0" />
+                {{ t.expandAll }}
+              </Primitive>
+              <Primitive
+                as="button"
+                class="g0v0-button"
+                data-variant="outline"
+                type="button"
+                @click="toggleAllV1(false)"
+              >
+                <ChevronsUp class="size-4 shrink-0" />
+                {{ t.collapseAll }}
+              </Primitive>
+              <Primitive
+                as="button"
+                class="g0v0-button"
+                data-variant="ghost"
+                type="button"
+                @click="resetV1"
+              >
+                <RotateCcw class="size-4 shrink-0" />
+                {{ t.reset }}
+              </Primitive>
             </div>
           </div>
-        </section>
+        </div>
+        <div class="g0v0-card-content flex flex-col gap-3 pb-4">
+          <div v-if="showImport" class="flex flex-col gap-2 rounded-lg border border-dashed p-3">
+            <FieldRoot>
+              <FieldControl
+                v-model="importText"
+                as="textarea"
+                class="g0v0-field-control min-h-32 resize-y font-mono text-sm leading-relaxed"
+                :aria-label="t.importPlaceholder"
+                :placeholder="t.importPlaceholder"
+                spellcheck="false"
+              />
+            </FieldRoot>
+            <div class="flex flex-wrap items-center gap-2">
+              <Primitive as="button" class="g0v0-button" type="button" @click="doImport">
+                <ChevronsDown class="size-4 shrink-0" />
+                {{ t.importApply }}
+              </Primitive>
+              <Primitive
+                as="button"
+                class="g0v0-button"
+                data-variant="outline"
+                type="button"
+                @click="closeImport"
+              >
+                <X class="size-4 shrink-0" />
+                {{ t.cancel }}
+              </Primitive>
+              <span v-if="importMessage" class="text-sm text-muted-foreground">
+                {{ importMessage }}
+              </span>
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-2">
+            <section
+              v-for="group in groups"
+              :key="group.key"
+              class="border-t border-dashed pt-2 first:border-t-0 first:pt-0"
+            >
+              <CollapsibleRoot
+                :open="openV1[group.key]"
+                @update:open="value => setGroupOpen(group.key, value)"
+              >
+                <CollapsibleTrigger as-child>
+                  <button
+                    type="button"
+                    class="flex w-full cursor-pointer items-center gap-2 rounded-lg px-1.5 py-2 text-left transition-colors outline-none hover:bg-muted/50 focus-visible:ring-3 focus-visible:ring-ring/50"
+                  >
+                    <ChevronRight
+                      class="size-5 shrink-0 text-muted-foreground transition-transform duration-200"
+                      :class="openV1[group.key] && 'rotate-90'"
+                    />
+                    <span class="text-base font-medium">{{ group.name }}</span>
+                    <span
+                      class="rounded bg-muted px-2 py-0.5 font-mono text-xs text-muted-foreground"
+                    >
+                      {{ group.key }}
+                    </span>
+                    <span
+                      v-if="changedCount(group.fields) > 0"
+                      class="g0v0-badge ml-auto h-6 px-2 font-mono text-xs font-normal"
+                    >
+                      {{ changedCount(group.fields) }}/{{ group.fields.length }}
+                    </span>
+                    <span v-else class="ml-auto font-mono text-xs text-muted-foreground">
+                      {{ group.fields.length }}
+                    </span>
+                  </button>
+                </CollapsibleTrigger>
+                <CollapsibleContent>
+                  <div class="flex flex-col gap-3 px-1.5 pt-1 pb-3">
+                    <div
+                      v-if="group.description"
+                      class="text-sm leading-relaxed text-muted-foreground"
+                    >
+                      {{ group.description }}
+                    </div>
+                    <div class="flex flex-col gap-2">
+                      <ConfigField
+                        v-for="field in group.fields"
+                        :key="field.key"
+                        v-model="v1[field.key]"
+                        :kind="field.kind"
+                        :label="field.label"
+                        :hint="field.key"
+                        :enum-values="field.enumValues"
+                        :changed="isChanged(field)"
+                      />
+                    </div>
+                  </div>
+                </CollapsibleContent>
+              </CollapsibleRoot>
+            </section>
+          </div>
+        </div>
       </div>
 
-      <div class="cg-card">
-        <div class="cg-card-head">
-          <h3 class="cg-card-title">{{ t.outputV1Title }}</h3>
-          <div class="cg-toolbar">
-            <button class="cg-btn cg-btn-soft" type="button" @click="copyText(envText, 'env')">
-              {{ copied === 'env' ? t.copied : t.copy }}
-            </button>
-            <button class="cg-btn cg-btn-primary" type="button" @click="downloadEnv">
-              {{ t.downloadEnv }}
-            </button>
+      <div class="g0v0-card py-0">
+        <div class="g0v0-card-header border-b pt-4">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div class="flex flex-col gap-1.5">
+              <div class="g0v0-card-title flex items-center gap-2">
+                <span class="g0v0-config-title-icon bg-primary/10 text-primary">
+                  <FileKey2 class="size-5" />
+                </span>
+                {{ t.outputV1Title }}
+              </div>
+              <div class="g0v0-card-description">{{ t.outputV1Hint }}</div>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <Primitive
+                as="button"
+                class="g0v0-button"
+                data-variant="outline"
+                type="button"
+                @click="copyText(envText, 'env')"
+              >
+                <Check
+                  v-if="copied === 'env'"
+                  class="size-4 shrink-0 text-green-600 dark:text-green-400"
+                />
+                <Copy v-else class="size-4 shrink-0" />
+                {{ copied === 'env' ? t.copied : t.copy }}
+              </Primitive>
+              <Primitive as="button" class="g0v0-button" type="button" @click="downloadEnv">
+                <Download class="size-4 shrink-0" />
+                {{ t.downloadEnv }}
+              </Primitive>
+            </div>
           </div>
         </div>
-        <p class="cg-hint">{{ t.outputV1Hint }}</p>
-        <div class="cg-code">
-          <pre tabindex="0" dir="ltr"><code v-html="envHtml"></code></pre>
+        <div class="g0v0-card-content pb-4">
+          <div class="code-preview overflow-hidden rounded-lg border">
+            <pre class="max-h-[560px] overflow-auto"><code v-html="envHtml"></code></pre>
+          </div>
         </div>
       </div>
     </template>
 
     <!-- v2 ------------------------------------------------------------------ -->
     <template v-else>
-      <div class="cg-card">
-        <div class="cg-card-head">
-          <h3 class="cg-card-title">{{ t.v2Title }}</h3>
-          <div class="cg-toolbar">
-            <button class="cg-btn cg-btn-soft" type="button" @click="resetV2">
-              {{ t.reset }}
-            </button>
+      <div class="g0v0-card py-0">
+        <div class="g0v0-card-header border-b pt-4">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div class="flex flex-col gap-1.5">
+              <div class="g0v0-card-title flex items-center gap-2">
+                <span class="g0v0-config-title-icon bg-primary/10 text-primary">
+                  <Braces class="size-5" />
+                </span>
+                {{ t.v2Title }}
+              </div>
+              <div class="g0v0-card-description">{{ t.v2Hint }}</div>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <Primitive
+                as="button"
+                class="g0v0-button"
+                data-variant="outline"
+                type="button"
+                @click="toggleAllV2(true)"
+              >
+                <ChevronsDown class="size-4 shrink-0" />
+                {{ t.expandAll }}
+              </Primitive>
+              <Primitive
+                as="button"
+                class="g0v0-button"
+                data-variant="outline"
+                type="button"
+                @click="toggleAllV2(false)"
+              >
+                <ChevronsUp class="size-4 shrink-0" />
+                {{ t.collapseAll }}
+              </Primitive>
+              <Primitive
+                as="button"
+                class="g0v0-button"
+                data-variant="ghost"
+                type="button"
+                @click="resetV2"
+              >
+                <RotateCcw class="size-4 shrink-0" />
+                {{ t.reset }}
+              </Primitive>
+            </div>
           </div>
         </div>
-        <p class="cg-hint">{{ t.v2Hint }}</p>
+        <div class="g0v0-card-content flex flex-col gap-2 pb-4">
+          <section
+            v-for="section in v2Model.sections"
+            :key="section.key"
+            class="border-t border-dashed pt-2 first:border-t-0 first:pt-0"
+          >
+            <CollapsibleRoot
+              :open="openV2[section.key]"
+              @update:open="value => setSectionOpen(section.key, value)"
+            >
+              <CollapsibleTrigger as-child>
+                <button
+                  type="button"
+                  class="flex w-full cursor-pointer items-center gap-2 rounded-lg px-1.5 py-2 text-left transition-colors outline-none hover:bg-muted/50 focus-visible:ring-3 focus-visible:ring-ring/50"
+                >
+                  <ChevronRight
+                    class="size-5 shrink-0 text-muted-foreground transition-transform duration-200"
+                    :class="openV2[section.key] && 'rotate-90'"
+                  />
+                  <span
+                    class="rounded bg-muted px-2 py-0.5 font-mono text-sm font-medium text-primary"
+                  >
+                    {{ section.key }}
+                  </span>
+                  <span class="text-base font-medium">{{ section.name }}</span>
+                  <span
+                    v-if="changedCountV2(section.key, visibleV2Fields(section)) > 0"
+                    data-variant="secondary"
+                    class="g0v0-badge ml-auto h-6 px-2 font-mono text-xs font-normal"
+                  >
+                    {{ changedCountV2(section.key, visibleV2Fields(section)) }}/{{
+                      visibleV2Fields(section).length
+                    }}
+                  </span>
+                  <span v-else class="ml-auto font-mono text-xs text-muted-foreground">
+                    {{ visibleV2Fields(section).length }}
+                  </span>
+                </button>
+              </CollapsibleTrigger>
+              <CollapsibleContent>
+                <div class="flex flex-col gap-2 px-1.5 pt-1 pb-3">
+                  <ConfigField
+                    v-for="field in visibleV2Fields(section)"
+                    :key="field.key"
+                    v-model="v2[section.key][field.key]"
+                    :kind="field.kind"
+                    :label="field.label"
+                    :hint="field.key"
+                    :enum-values="field.enumValues"
+                    :changed="isV2Changed(section.key, field)"
+                  />
+                </div>
+              </CollapsibleContent>
+            </CollapsibleRoot>
+          </section>
 
-        <section v-for="section in v2Model.sections" :key="section.key" class="cg-group">
-          <div class="cg-group-head cg-group-head-static">
-            <span class="cg-group-name">{{ section.key }}</span>
-            <span class="cg-group-desc">{{ section.name }}</span>
-          </div>
-          <div class="cg-group-body">
-            <div class="cg-checks">
-              <ConfigField
-                v-for="field in boolV2(visibleV2Fields(section))"
-                :key="field.key"
-                v-model="v2[section.key][field.key]"
-                :kind="field.kind"
-                :label="field.label"
-                :hint="field.key"
-              />
-            </div>
-            <div class="cg-grid">
-              <ConfigField
-                v-for="field in nonBoolV2(visibleV2Fields(section))"
-                :key="field.key"
-                v-model="v2[section.key][field.key]"
-                :kind="field.kind"
-                :label="field.label"
-                :hint="field.key"
-                :enum-values="field.enumValues"
-              />
-            </div>
-          </div>
-        </section>
-
-        <section class="cg-group">
-          <div class="cg-group-head cg-group-head-static">
-            <span class="cg-group-name">storage.json</span>
-            <span class="cg-group-desc">{{ t.storageDesc }}</span>
-          </div>
-          <div class="cg-group-body">
-            <div class="cg-grid">
-              <label class="cg-field">
-                <span class="cg-label">
-                  <span>{{ t.storageType }}</span>
-                  <code class="cg-key">Type</code>
-                </span>
-                <select class="cg-text" :value="storageType" @change="onStorageTypeChange">
-                  <option v-for="type in v2Model.storage.types" :key="type" :value="type">
-                    {{ v2Model.storage.typeLabels[type] ?? type }}
-                  </option>
-                </select>
-              </label>
-              <ConfigField
-                v-for="field in v2Model.storage.optionFields[storageType] ?? []"
-                :key="field.key"
-                v-model="storageOptions[storageType][field.key]"
-                :kind="field.kind"
-                :label="field.label"
-                :hint="field.key"
-              />
-            </div>
-          </div>
-        </section>
+          <section class="border-t border-dashed pt-2">
+            <CollapsibleRoot
+              :open="openV2[STORAGE_FILE]"
+              @update:open="value => setSectionOpen(STORAGE_FILE, value)"
+            >
+              <CollapsibleTrigger as-child>
+                <button
+                  type="button"
+                  class="flex w-full cursor-pointer items-center gap-2 rounded-lg px-1.5 py-2 text-left transition-colors outline-none hover:bg-muted/50 focus-visible:ring-3 focus-visible:ring-ring/50"
+                >
+                  <ChevronRight
+                    class="size-5 shrink-0 text-muted-foreground transition-transform duration-200"
+                    :class="openV2[STORAGE_FILE] && 'rotate-90'"
+                  />
+                  <span
+                    class="rounded bg-muted px-2 py-0.5 font-mono text-sm font-medium text-primary"
+                  >
+                    {{ STORAGE_FILE }}
+                  </span>
+                  <span class="text-base font-medium">{{ t.storageDesc }}</span>
+                  <span
+                    v-if="storageChangedCount > 0"
+                    data-variant="secondary"
+                    class="g0v0-badge ml-auto h-6 px-2 font-mono text-xs font-normal"
+                  >
+                    {{ storageChangedCount }}/{{ storageFieldCount }}
+                  </span>
+                  <span v-else class="ml-auto font-mono text-xs text-muted-foreground">
+                    {{ storageFieldCount }}
+                  </span>
+                </button>
+              </CollapsibleTrigger>
+              <CollapsibleContent>
+                <div class="flex flex-col gap-2 px-1.5 pt-1 pb-3">
+                  <ConfigField
+                    :model-value="storageType"
+                    kind="enum"
+                    :label="t.storageType"
+                    hint="Type"
+                    :enum-values="v2Model.storage.types"
+                    :enum-labels="v2Model.storage.typeLabels"
+                    :changed="storageType !== (v2Model.storage.types[0] ?? 'Local')"
+                    @update:model-value="value => (storageType = String(value))"
+                  />
+                  <ConfigField
+                    v-for="field in storageFields"
+                    :key="field.key"
+                    v-model="storageOptions[storageType][field.key]"
+                    :kind="field.kind"
+                    :label="field.label"
+                    :hint="field.key"
+                    :enum-values="field.enumValues"
+                    :changed="isStorageChanged(storageType, field)"
+                  />
+                </div>
+              </CollapsibleContent>
+            </CollapsibleRoot>
+          </section>
+        </div>
       </div>
 
-      <div class="cg-card">
-        <div class="cg-card-head">
-          <h3 class="cg-card-title">{{ t.outputV2Title }}</h3>
-          <button class="cg-btn cg-btn-primary" type="button" @click="downloadZip">
-            {{ t.downloadAll }}
-          </button>
+      <div class="g0v0-card py-0">
+        <div class="g0v0-card-header border-b pt-4">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div class="flex flex-col gap-1.5">
+              <div class="g0v0-card-title flex items-center gap-2">
+                <span class="g0v0-config-title-icon bg-primary/10 text-primary">
+                  <Package class="size-4 shrink-0" />
+                </span>
+                {{ t.outputV2Title }}
+              </div>
+              <div class="g0v0-card-description">
+                {{ files[activeFile]?.name }}
+              </div>
+            </div>
+            <Primitive as="button" class="g0v0-button" type="button" @click="downloadZip">
+              <Package class="size-5" />
+              {{ t.downloadAll }}
+            </Primitive>
+          </div>
         </div>
+        <div class="g0v0-card-content flex flex-col gap-3 pb-4">
+          <TabsRoot
+            class="flex flex-col gap-3"
+            :model-value="String(activeFile)"
+            @update:model-value="value => (activeFile = Number(value))"
+          >
+            <TabsList class="g0v0-tabs-list g0v0-file-tabs">
+              <TabsTrigger
+                v-for="(file, index) in files"
+                :key="file.name"
+                :value="String(index)"
+                class="g0v0-tabs-trigger"
+              >
+                {{ file.name }}
+              </TabsTrigger>
+            </TabsList>
+            <div class="flex flex-wrap items-center justify-end gap-1.5">
+              <Primitive
+                as="button"
+                class="g0v0-button"
+                data-variant="outline"
+                type="button"
+                @click="copyText(toJsonText(files[activeFile].json), 'file')"
+              >
+                <Check
+                  v-if="copied === 'file'"
+                  class="size-4 shrink-0 text-green-600 dark:text-green-400"
+                />
+                <Copy v-else class="size-4 shrink-0" />
+                {{ copied === 'file' ? t.copied : t.copy }}
+              </Primitive>
+              <Primitive
+                as="button"
+                class="g0v0-button"
+                data-variant="outline"
+                type="button"
+                @click="downloadFile(activeFile)"
+              >
+                <Download class="size-4 shrink-0" />
+                {{ t.download }}
+              </Primitive>
+            </div>
 
-        <div class="cg-tabs-row">
-          <div class="cg-tabs" role="tablist">
-            <button
+            <TabsContent
               v-for="(file, index) in files"
               :key="file.name"
-              class="cg-tab"
-              :class="{ active: activeFile === index }"
-              type="button"
-              role="tab"
-              @click="activeFile = index"
+              :value="String(index)"
+              class="g0v0-tabs-content mt-0 gap-2"
             >
-              {{ file.name }}
-            </button>
-          </div>
-          <div class="cg-toolbar">
-            <button
-              class="cg-btn cg-btn-mini"
-              type="button"
-              @click="copyText(toJsonText(files[activeFile].json), 'file')"
-            >
-              {{ copied === 'file' ? t.copied : t.copy }}
-            </button>
-            <button class="cg-btn cg-btn-mini" type="button" @click="downloadFile(activeFile)">
-              {{ t.download }}
-            </button>
-          </div>
+              <div class="code-preview overflow-hidden rounded-lg border">
+                <pre
+                  class="max-h-[560px] overflow-auto"
+                ><code v-html="fileHtml[index]"></code></pre>
+              </div>
+              <div
+                v-if="file.name === 'chat.json'"
+                class="flex items-start gap-2 text-sm text-muted-foreground"
+              >
+                <Info class="mt-0.5 size-5 shrink-0" />
+                <span>{{ t.chatNote }}</span>
+              </div>
+            </TabsContent>
+          </TabsRoot>
         </div>
-
-        <div
-          v-for="(file, index) in files"
-          v-show="activeFile === index"
-          :key="file.name"
-          class="cg-code"
-        >
-          <pre tabindex="0" dir="ltr"><code v-html="fileHtml[index]"></code></pre>
-        </div>
-
-        <p v-if="files[activeFile].name === 'chat.json'" class="cg-hint">{{ t.chatNote }}</p>
       </div>
     </template>
   </div>
 </template>
-
-<style scoped>
-.config-generator {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-  margin: 16px 0;
-}
-
-.cg-card {
-  background: var(--card-bg, var(--vp-c-bg-soft));
-  border: 1px solid var(--border-color, var(--vp-c-divider));
-  border-radius: 12px;
-  padding: 16px 20px;
-}
-
-.cg-card-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.cg-card-title {
-  margin: 0;
-  font-size: 16px;
-  font-weight: 600;
-  border: none;
-}
-
-.cg-hint {
-  margin: 6px 0 10px;
-  font-size: 13px;
-  color: var(--text-secondary, var(--vp-c-text-2));
-}
-
-.cg-mode-tabs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.cg-tabs-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  flex-wrap: wrap;
-  margin: 4px 0 12px;
-}
-
-.cg-tabs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.cg-tab {
-  border: 1px solid var(--border-color, var(--vp-c-divider));
-  background: transparent;
-  color: var(--vp-c-text-2);
-  border-radius: 8px;
-  padding: 4px 12px;
-  font-size: 13px;
-  font-family: var(--vp-font-family-mono, monospace);
-  cursor: pointer;
-  transition:
-    color 0.2s,
-    border-color 0.2s,
-    background-color 0.2s;
-}
-
-.cg-tab:hover {
-  color: var(--vp-c-brand-1);
-  border-color: var(--vp-c-brand-1);
-}
-
-.cg-tab.active {
-  background: var(--vp-c-brand-1);
-  border-color: var(--vp-c-brand-1);
-  color: #fff;
-}
-
-.cg-mode-tabs .cg-tab {
-  padding: 6px 16px;
-  font-family: inherit;
-  font-weight: 500;
-}
-
-.cg-toolbar {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.cg-btn {
-  display: inline-flex;
-  align-items: center;
-  border: 1px solid transparent;
-  border-radius: 8px;
-  padding: 5px 14px;
-  font-size: 13px;
-  font-weight: 500;
-  line-height: 1.4;
-  cursor: pointer;
-  transition:
-    background-color 0.2s,
-    color 0.2s,
-    border-color 0.2s;
-}
-
-.cg-btn-primary {
-  background: var(--vp-c-brand-1);
-  color: #fff;
-}
-
-.cg-btn-primary:hover {
-  background: var(--vp-c-brand-2);
-}
-
-.cg-btn-soft {
-  background: var(--vp-c-bg-soft);
-  border-color: var(--border-color, var(--vp-c-divider));
-  color: var(--vp-c-text-1);
-}
-
-.cg-btn-soft:hover {
-  border-color: var(--vp-c-brand-1);
-  color: var(--vp-c-brand-1);
-}
-
-.cg-btn-mini {
-  padding: 3px 10px;
-  font-size: 12px;
-  background: var(--vp-c-bg-soft);
-  border-color: var(--border-color, var(--vp-c-divider));
-  color: var(--vp-c-text-1);
-  align-self: center;
-}
-
-.cg-btn-mini:hover {
-  border-color: var(--vp-c-brand-1);
-  color: var(--vp-c-brand-1);
-}
-
-.cg-import {
-  margin: 8px 0 14px;
-  padding: 12px;
-  border: 1px dashed var(--border-color, var(--vp-c-divider));
-  border-radius: 10px;
-}
-
-.cg-import-actions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-  margin-top: 8px;
-}
-
-.cg-msg {
-  font-size: 13px;
-  color: var(--text-secondary, var(--vp-c-text-2));
-}
-
-.cg-input {
-  width: 100%;
-  box-sizing: border-box;
-  resize: vertical;
-  font-family: var(--vp-font-family-mono, monospace);
-  font-size: 13px;
-  line-height: 1.5;
-  padding: 10px 12px;
-  border-radius: 8px;
-  border: 1px solid var(--border-color, var(--vp-c-divider));
-  background: var(--vp-c-bg);
-  color: var(--vp-c-text-1);
-}
-
-.cg-input:focus {
-  outline: none;
-  border-color: var(--vp-c-brand-1);
-}
-
-.cg-group {
-  border-top: 1px dashed var(--border-color, var(--vp-c-divider));
-  margin-top: 12px;
-  padding-top: 4px;
-}
-
-.cg-group:first-of-type {
-  border-top: none;
-}
-
-.cg-group-head {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  width: 100%;
-  background: transparent;
-  border: none;
-  padding: 6px 0;
-  cursor: pointer;
-  text-align: left;
-  color: inherit;
-}
-
-.cg-group-head-static {
-  cursor: default;
-}
-
-.cg-chevron {
-  width: 0;
-  height: 0;
-  border-left: 6px solid var(--vp-c-text-2);
-  border-top: 5px solid transparent;
-  border-bottom: 5px solid transparent;
-  transition: transform 0.2s;
-  flex-shrink: 0;
-}
-
-.cg-chevron.open {
-  transform: rotate(90deg);
-}
-
-.cg-group-name {
-  font-size: 14px;
-  font-weight: 600;
-}
-
-.cg-group-desc {
-  font-size: 13px;
-  font-weight: 400;
-  color: var(--text-secondary, var(--vp-c-text-2));
-}
-
-.cg-group-count {
-  margin-left: auto;
-  font-size: 12px;
-  color: var(--vp-c-text-3);
-}
-
-.cg-group-body {
-  padding: 4px 0 8px;
-}
-
-.cg-checks {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 20px;
-  margin: 4px 0 8px;
-}
-
-.cg-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: 10px 16px;
-  margin: 8px 0;
-}
-
-.cg-check {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 13px;
-  cursor: pointer;
-}
-
-.cg-field {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  font-size: 13px;
-}
-
-.cg-text {
-  box-sizing: border-box;
-  width: 100%;
-  font-size: 13px;
-  padding: 5px 10px;
-  border-radius: 6px;
-  border: 1px solid var(--border-color, var(--vp-c-divider));
-  background: var(--vp-c-bg);
-  color: var(--vp-c-text-1);
-  font-family: var(--vp-font-family-mono, monospace);
-}
-
-.cg-textarea {
-  resize: vertical;
-  line-height: 1.5;
-}
-
-.cg-text:focus {
-  outline: none;
-  border-color: var(--vp-c-brand-1);
-}
-
-.cg-code {
-  overflow-x: auto;
-}
-
-.cg-code pre {
-  margin: 0;
-  font-size: 13px;
-  line-height: 1.5;
-  padding: 12px;
-  border-radius: 8px;
-  background: var(--vp-c-bg-alt, var(--vp-c-bg-soft));
-  overflow-x: auto;
-}
-
-.cg-code code {
-  font-family: var(--vp-font-family-mono, monospace);
-  white-space: pre;
-}
-</style>
-
-<style>
-/* token colors for the generated code blocks (shiki github light/dark palette) */
-.config-generator .cg-code code .tok-key {
-  color: #0550ae;
-}
-
-.config-generator .cg-code code .tok-str {
-  color: #0a3069;
-}
-
-.config-generator .cg-code code .tok-lit,
-.config-generator .cg-code code .tok-num {
-  color: #cf222e;
-}
-
-.config-generator .cg-code code .tok-comment {
-  color: #6e7781;
-}
-
-.dark .config-generator .cg-code code .tok-key {
-  color: #79c0ff;
-}
-
-.dark .config-generator .cg-code code .tok-str {
-  color: #a5d6ff;
-}
-
-.dark .config-generator .cg-code code .tok-lit,
-.dark .config-generator .cg-code code .tok-num {
-  color: #79c0ff;
-}
-
-.dark .config-generator .cg-code code .tok-comment {
-  color: #8b949e;
-}
-</style>

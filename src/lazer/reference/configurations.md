@@ -1,19 +1,8 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import ConfigReference from '@theme/components/ConfigReference.vue';
 import { data } from './configuration.data.ts';
 
-const sections = computed(() => {
-  const result = {};
-  for (const key in data.definition) {
-    if (key.startsWith('$')) continue;
-    result[key] = data.definition[key];
-  }
-  return result;
-});
-
-const commitUrl = computed(() => {
-  return `https://github.com/g0v0-team/g0v0-server/commit/${data.definition.$commit}`;
-})
+const commitUrl = `https://github.com/g0v0-team/g0v0-server/commit/${data.definition.$commit}`;
 </script>
 
 # 配置
@@ -37,25 +26,4 @@ const commitUrl = computed(() => {
 
 :::
 
-<div v-for="(value, key) in sections">
-    <h2>{{ data.trans[key]?.$name || "<尚未翻译>" }}</h2>
-    <div v-if="data.trans[key]?.$description" v-html="data.trans[key]?.$description"></div>
-    <table>
-        <thead>
-            <tr>
-                <th>配置项</th>
-                <th>描述</th>
-                <th>类型</th>
-                <th>默认值</th>
-            </tr>
-        </thead>
-        <tbody>
-            <tr v-for="(cvalue, ckey) in value">
-                <td><code>{{ ckey }}</code> <p v-for="alias in cvalue.$aliases" :key="alias" v-if="cvalue.$aliases && cvalue.$aliases.length">(<code>{{ alias }}</code>)</p></td>
-                <td>{{ data.trans[key]?.[ckey] || "<尚未翻译>" }}</td>
-                <td>{{ cvalue.$type || "<暂无类型>" }}</td>
-                <td><code>{{ cvalue.$type === "string" && cvalue.$default === "" ? `""` : (cvalue.$default === null ? "null" : cvalue.$default) }}</code></td>
-            </tr>
-        </tbody>
-    </table>
-</div>
+<ConfigReference :definition="data.definition" :trans="data.trans" />

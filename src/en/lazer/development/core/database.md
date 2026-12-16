@@ -150,6 +150,7 @@ The current core dependencies provide multiple Redis connections:
 | `redis_blocking_client`  | 0   | Blocking reads, PubSub, BRPOP, and operations that require socket timeout to be disabled. |
 | `redis_message_client`   | 1   | Message cache, such as chat messages.                                                     |
 | `redis_binary_client`    | 2   | Binary data such as audio and replays; response decoding is disabled.                     |
+| `redis_limit_client`     | 3   | Dedicated connection for rate limiting; response decoding is disabled.                    |
 
 Cache keys should follow existing naming conventions, such as `user:{id}:...`.
 If a cache write does not affect the current response, consider performing it

@@ -10,7 +10,7 @@ interaction between plugins or with g0v0's core functionality.
 You can use the `listen` decorator to listen to events:
 
 ```python
-from app.plugins import listen
+from app.plugins.event_hub import listen
 from app.models.events import MessageSentEvent
 
 @listen
@@ -45,7 +45,7 @@ such as user registration success, score submission, etc. You can listen to
 these events to implement specific features. For example:
 
 ```python
-from app.plugins import listen
+from app.plugins.event_hub import listen
 from app.models.events import UserRegisteredEvent
 from app.dependencies.database import Database
 from app.database import User

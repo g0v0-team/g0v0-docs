@@ -21,7 +21,9 @@ uploaded anywhere.
    "Upload file" to pick the `.env` file (you can also click "Load sample" to
    try it out first).
 2. Review the generated JSON files (`general.json`, `game.json`,
-   `realtime.json`, `chat.json`, `storage.json`).
+   `verification.json`, `registration.json`, `geoip.json`,
+   `beatmap_download.json`, `beatmap_search.json`, `realtime.json`, `chat.json`,
+   `faq.json`, `storage.json`).
 3. Click "Download all (.zip)", then extract the `config/` directory into the
    working directory of your v2 server (e.g. `g0v0.Server.Realtime`).
 
@@ -37,6 +39,11 @@ by one.
   `PostgresqlConnectionString`.
 - `REDIS_URL` is converted into the `host:port` format that v2 expects (the
   `redis://` scheme and any embedded password are stripped).
+- v1 verification and security settings (TOTP, Turnstile, email verification,
+  session and multi-device login, trusted proxy list) are written to
+  `verification.json`; `FRONTEND_URL` and `CORS_URLS` go to `general.json`;
+  `ENABLE_SUPPORTER_FOR_ALL_USERS` and `SEASONAL_BACKGROUNDS` go to `game.json`;
+  `GEOIP_DEST_DIR` goes to `geoip.json`.
 - v2-only settings (such as the replay upload concurrency and multiplayer room
   limits in `realtime.json`, the chat limits in `chat.json`, registration limits
   in `registration.json`, and `beatmap_download.json` / `beatmap_search.json`)
@@ -45,8 +52,9 @@ by one.
   [v2 Configurations](../reference/v2-configurations) and the
   [g0v0.Server.Realtime README](https://github.com/g0v0-team/g0v0.Server.Realtime#configure-the-realtime-server)
   for the full field reference.
-- `config/chat.json` is optional: when the file is absent, all chat limits use
-  the defaults from osu-web.
+- `config/chat.json` and `config/faq.json` are optional: when absent, chat
+  limits use the defaults from osu-web and `!faq` reports that no entries are
+  available.
 
 ## Working with other v2 services
 

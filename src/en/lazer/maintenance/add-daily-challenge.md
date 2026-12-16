@@ -62,5 +62,18 @@ and update them daily.
 
 ## Application
 
-Wait until 00:00 UTC or restart the server, and the server will automatically
-apply the Daily Challenge.
+Daily challenges are handled by built-in scheduled tasks:
+
+- The `daily_challenge_create` job at 00:01 UTC reads the current day's
+  `daily_challenge:%Y-%m-%d` Redis data and creates the multiplayer room in the
+  daily-challenge category hosted by BanchoBot. It skips when today's room
+  already exists and retries after 5 minutes if data is missing or creation
+  fails.
+- `daily_challenge_job` also runs once on server startup, so restarting the
+  server applies the current day's challenge as well.
+- The `daily_challenge_last_top` job at 00:01 UTC settles the previous day's
+  results and updates top 10%/50% placement counts and daily/weekly streak
+  statistics.
+
+After adding the Redis data manually or via the script, wait for the job to run
+or restart the server for it to take effect.

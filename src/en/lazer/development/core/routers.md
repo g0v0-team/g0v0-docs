@@ -7,14 +7,15 @@
 
 The location of public APIs is a hard rule:
 
-| Path                                          | Allowed content                                                                                |
-| --------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| `app/router/v1/`                              | Endpoints that already exist in upstream API v1.                                               |
-| `app/router/v2/`                              | Endpoints that already exist in upstream API v2 / OpenAPI.                                     |
-| `app/router/notification/`                    | upstream chat, notification, and BanchoBot endpoints. These must also match official behavior. |
-| `app/router/auth.py`                          | OAuth, token, login authorization, and related authentication flows.                           |
-| `app/router/private/`                         | g0v0 custom or experimental core APIs.                                                         |
-| `app/router/file.py`, `redirect.py`, `lio.py` | Dedicated entrypoints for files, frontend redirects, legacy IO, and related features.          |
+| Path                                                               | Allowed content                                                                                                      |
+| ------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------- |
+| `app/router/v1/`                                                   | Endpoints that already exist in upstream API v1.                                                                     |
+| `app/router/v2/`                                                   | Endpoints that already exist in upstream API v2 / OpenAPI.                                                           |
+| `app/router/notification/`                                         | upstream chat, notification, and BanchoBot endpoints. These must also match official behavior.                       |
+| `app/router/auth.py`                                               | OAuth, token, login authorization, and related authentication flows.                                                 |
+| `app/router/private/`                                              | g0v0 custom or experimental core APIs.                                                                               |
+| `app/router/file.py`, `redirect.py`, `lio.py`                      | Dedicated entrypoints for files, frontend redirects, legacy IO, and related features.                                |
+| `app/router/content_assets.py`, `wiki_assets.py`, `media_proxy.py` | Content images (`/content/images/...`), wiki images (`/wiki/images/...`), and Markdown image wrapper (`/media-url`). |
 
 Before adding an endpoint, check the official specifications:
 

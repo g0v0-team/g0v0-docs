@@ -13,7 +13,7 @@ g0v0 提供了一个插件系统，允许开发者为 g0v0 添加新的功能和
 
 ```python
 from app.database import User
-from app.plugins import listen
+from app.plugins.event_hub import listen
 from app.dependencies.bot import BanchoBot
 from app.dependencies.database import Database
 from app.models.events import UserRegisteredEvent
@@ -75,7 +75,7 @@ g0v0-migrate upgrade head
 [FastDepends](https://lancetnik.github.io/FastDepends/)，插件可以在事件监听器使用 FastAPI-like 的依赖注入来获取 g0v0 的核心服务和资源。这使得插件开发更加简洁和高效。插件也可以独立使用 FastDepends 来管理自己的服务和资源。
 
 ```python
-from app.plugins import listen
+from app.plugins.event_hub import listen
 
 from fast_depends import Depends
 

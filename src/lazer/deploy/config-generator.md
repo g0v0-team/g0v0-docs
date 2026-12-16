@@ -26,15 +26,20 @@ import { data } from './config-generator.data.ts';
 - v1 页面生成的 `.env` 可以直接放到 g0v0-server
   v1 部署的根目录。**生产环境请务必修改默认的密钥和密码。**
 - v2 页面生成的
-  `general.json`、`game.json`、`realtime.json`、`chat.json`、`storage.json`
-  需要放入每个 v2 服务（例如 `g0v0.Server.Realtime`）的 `config/`
-  目录。所有 v2 服务应共用同一份 `general.json` 与 `storage.json`。
+  `general.json`、`game.json`、`verification.json`、`registration.json`、`geoip.json`、`beatmap_download.json`、`beatmap_search.json`、`realtime.json`、`chat.json`、`faq.json`、`storage.json`
+  需要按服务放入对应的 `config/` 目录（例如
+  `g0v0.Server.Realtime`）。所有 v2 服务应共用同一份
+  `general.json`、`verification.json` 与 `storage.json`；`faq.json`
+  等可选文件可留空或按需调整。
 - `UseLegacyDatabase` 为 `true` 时继续使用 v1 的 MySQL 数据库；改为 `false`
   时会使用 `PostgresqlConnectionString`
   指向的 PostgreSQL 数据库。表单只显示当前所选数据库对应的配置项（生成的
   `general.json` 中两者都会保留，方便随时切换）。
-- `chat.json`
-  是可选文件：不放入该文件时，所有聊天限制将使用来自 osu-web 的默认值。
+- `chat.json` 与 `faq.json`
+  是可选文件：不放入时，聊天限制使用来自 osu-web 的默认值，`!faq`
+  提示没有可用条目。
+- 列表字段（如
+  `CORSAllowUrls`、`SeasonalBackgrounds`、`TrustedProxies`）在表单中以 JSON 数组填写。
 - `.env`
   中各项的详细说明请参考[配置](../reference/configurations)；v2 各字段的说明请参考
   [v2 配置](../reference/v2-configurations)。

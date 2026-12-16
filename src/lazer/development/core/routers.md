@@ -7,14 +7,15 @@
 
 公开 API 的目录位置是硬性规则：
 
-| 路径                                          | 允许内容                                                     |
-| --------------------------------------------- | ------------------------------------------------------------ |
-| `app/router/v1/`                              | 上游 API v1 中已经存在的端点。                               |
-| `app/router/v2/`                              | 上游 API v2 / OpenAPI 中已经存在的端点。                     |
-| `app/router/notification/`                    | 上游 聊天、通知和 BanchoBot 相关端点；同样必须匹配官方行为。 |
-| `app/router/auth.py`                          | OAuth、token、登录授权等认证流程。                           |
-| `app/router/private/`                         | g0v0 自定义或实验性核心 API。                                |
-| `app/router/file.py`、`redirect.py`、`lio.py` | 文件、前端重定向、legacy IO 等专用入口。                     |
+| 路径                                                               | 允许内容                                                                                                 |
+| ------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------- |
+| `app/router/v1/`                                                   | 上游 API v1 中已经存在的端点。                                                                           |
+| `app/router/v2/`                                                   | 上游 API v2 / OpenAPI 中已经存在的端点。                                                                 |
+| `app/router/notification/`                                         | 上游 聊天、通知和 BanchoBot 相关端点；同样必须匹配官方行为。                                             |
+| `app/router/auth.py`                                               | OAuth、token、登录授权等认证流程。                                                                       |
+| `app/router/private/`                                              | g0v0 自定义或实验性核心 API。                                                                            |
+| `app/router/file.py`、`redirect.py`、`lio.py`                      | 文件、前端重定向、legacy IO 等专用入口。                                                                 |
+| `app/router/content_assets.py`、`wiki_assets.py`、`media_proxy.py` | 内容图片（`/content/images/...`）、Wiki 图片（`/wiki/images/...`）与 Markdown 图片包装（`/media-url`）。 |
 
 新增端点前必须先查官方规范：
 

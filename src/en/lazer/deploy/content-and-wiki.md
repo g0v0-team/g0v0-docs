@@ -11,13 +11,14 @@ Given that these three kinds of content are large in volume and should be
 maintained separately, g0v0 reads them from specified external repositories and
 returns them following the osu! API spec, while providing simple caching.
 
-| Feature       | Endpoint                                                                    | Where the client shows it | Content source                                   |
-| ------------- | --------------------------------------------------------------------------- | ------------------------- | ------------------------------------------------ |
-| Wiki          | `GET /api/v2/wiki/{locale}/{path}`                                          | Wiki overlay              | `WIKI_REPOSITORY` (default `ppy/osu-wiki`)       |
-| Wiki images   | `GET /wiki/images/{path}`                                                   | Wiki / news banners       | `WIKI_CONTENT_ROOT` of the same repository       |
-| Changelog     | `GET /api/v2/changelog`, `/api/v2/changelog/{stream}/{build}`, `/{version}` | Changelog overlay         | `CHANGELOG_CONTENT_ROOT` of `CONTENT_REPOSITORY` |
-| News          | `GET /api/v2/news`, `/api/v2/news/{news}`                                   | News overlay              | `NEWS_CONTENT_ROOT` of `CONTENT_REPOSITORY`      |
-| Image wrapper | `GET /media-url?url=...`                                                    | Every Markdown            | —                                                |
+| Feature        | Endpoint                                                                    | Where the client shows it | Content source                                   |
+| -------------- | --------------------------------------------------------------------------- | ------------------------- | ------------------------------------------------ |
+| Wiki           | `GET /api/v2/wiki/{locale}/{path}`                                          | Wiki overlay              | `WIKI_REPOSITORY` (default `ppy/osu-wiki`)       |
+| Wiki images    | `GET /wiki/images/{path}`                                                   | Wiki / news banners       | `WIKI_CONTENT_ROOT` of the same repository       |
+| Changelog      | `GET /api/v2/changelog`, `/api/v2/changelog/{stream}/{build}`, `/{version}` | Changelog overlay         | `CHANGELOG_CONTENT_ROOT` of `CONTENT_REPOSITORY` |
+| News           | `GET /api/v2/news`, `/api/v2/news/{news}`                                   | News overlay              | `NEWS_CONTENT_ROOT` of `CONTENT_REPOSITORY`      |
+| Content images | `GET /content/images/{path}`                                                | Changelog / news          | `assets/` of `CONTENT_REPOSITORY`                |
+| Image wrapper  | `GET /media-url?url=...`                                                    | Every Markdown            | —                                                |
 
 ## Features
 
@@ -73,6 +74,16 @@ osu-wiki writes its images as `/wiki/shared/...` (absolute) or `img/...`
 segment into `/wiki/images/`, so the server offers:
 
 - `GET /wiki/images/{path}` — returns wiki images.
+
+### Content images
+
+Images referenced by changelog entries and news posts are served at
+`GET /content/images/{path}`, where `{path}` is relative to the `assets/`
+directory of the content repository (for example
+`/content/images/changelog/2026.1101.0/banner.png` maps to
+`assets/changelog/2026.1101.0/banner.png`). The route is controlled by
+`ENABLE_CONTENT_IMAGES` (enabled by default) and responds with
+`Cache-Control: max-age=604800, public`.
 
 ### Pointing at your own repository
 
@@ -251,4 +262,5 @@ The **first image** of the body becomes the listing banner:
 | A post 404s although the file is there            | Its `date` is in the future, or its slug differs from the file name                                                                            |
 | A wiki page 404s although the file is there       | Check `WIKI_CONTENT_ROOT`, the language file name, and the case of the path (repository paths are case sensitive)                              |
 | Wiki images are broken                            | Images are served by this server: `ENABLE_WIKI` has to be on, and `/wiki/images/...` has to resolve                                            |
+| Changelog / news images are broken                | Images are served by this server: `ENABLE_CONTENT_IMAGES` has to be on, and `/content/images/...` has to resolve                               |
 | A browser gets 403 from `/media-url`              | Expected: the endpoint refuses browser requests                                                                                                |

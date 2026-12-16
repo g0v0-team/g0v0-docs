@@ -15,6 +15,7 @@ API 规范返回，同时提供简单的缓存服务。
 | Wiki 图片 | `GET /wiki/images/{path}`                                                   | Wiki / 新闻封面 | 同上仓库的 `WIKI_CONTENT_ROOT`                   |
 | 更新日志  | `GET /api/v2/changelog`、`/api/v2/changelog/{stream}/{build}`、`/{version}` | 更新日志浮层    | `CONTENT_REPOSITORY` 的 `CHANGELOG_CONTENT_ROOT` |
 | 新闻      | `GET /api/v2/news`、`/api/v2/news/{news}`                                   | 新闻浮层        | `CONTENT_REPOSITORY` 的 `NEWS_CONTENT_ROOT`      |
+| 内容图片  | `GET /content/images/{path}`                                                | 更新日志 / 新闻 | `CONTENT_REPOSITORY` 的 `assets/`                |
 | 图片包装  | `GET /media-url?url=...`                                                    | 所有 Markdown   | ——                                               |
 
 ## 特性
@@ -66,6 +67,14 @@ osu-wiki 的 Markdown 里图片写成 `/wiki/shared/...`（绝对）或
 `/wiki/images/`，所以本服务器提供：
 
 - `GET /wiki/images/{path}` —— 返回 Wiki 图片。
+
+### 内容图片
+
+更新日志与新闻正文中的图片通过 `GET /content/images/{path}` 提供，`{path}`
+相对于内容仓库的 `assets/` 目录（例如
+`/content/images/changelog/2026.1101.0/banner.png` 对应
+`assets/changelog/2026.1101.0/banner.png`）。该路由由 `ENABLE_CONTENT_IMAGES`
+控制（默认开启），响应带有 `Cache-Control: max-age=604800, public`。
 
 ### 指向自己的仓库
 
@@ -236,4 +245,5 @@ updated: 2026-10-28 09:30:00 +0000
 | 新闻单篇 404，但文件确实在仓库里                  | `date` 在未来（未公开），或 slug 与文件名不一致                                                                   |
 | Wiki 页面 404，文件存在                           | 检查 `WIKI_CONTENT_ROOT`、语言文件名、路径大小写（仓库路径区分大小写）                                            |
 | Wiki 图片裂图                                     | 图片由本服务器提供，需要 `ENABLE_WIKI=true`；检查 `/wiki/images/...` 能否直接取到                                 |
+| 更新日志 / 新闻图片裂图                           | 图片由本服务器提供，需要 `ENABLE_CONTENT_IMAGES=true`；检查 `/content/images/...` 能否直接取到                    |
 | 浏览器打开 `/media-url` 得到 403                  | 预期行为，该端点拒绝浏览器来源                                                                                    |

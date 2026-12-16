@@ -136,6 +136,7 @@ async def run_job() -> None:
 | `redis_blocking_client`  | 0   | 阻塞读取、PubSub、BRPOP 等需要禁用 socket timeout 的操作。 |
 | `redis_message_client`   | 1   | 聊天消息等消息缓存。                                       |
 | `redis_binary_client`    | 2   | 音频、回放等二进制数据，不自动 decode。                    |
+| `redis_limit_client`     | 3   | 限流专用连接，不自动 decode。                              |
 
 缓存 key 应遵循现有命名习惯，例如
 `user:{id}:...`。如果缓存写入不影响当前响应，应考虑后台任务异步回填。

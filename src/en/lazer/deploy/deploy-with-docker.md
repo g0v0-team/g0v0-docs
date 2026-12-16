@@ -54,6 +54,8 @@ services:
     volumes:
       - ./logs:/app/logs
       - ./config:/app/config
+      - ./plugins:/app/plugins
+      - ./static:/app/static
 
       # If you use local storage, enable these two.
       # - ./replays:/app/replays

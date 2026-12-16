@@ -13,7 +13,7 @@ The script is located at `tools/recalculate.py`. Basic usage is as follows:
 ```sh
 usage: recalculate.py [-h] [--dry-run] [--concurrency CONCURRENCY] [--output-csv OUTPUT_CSV] [--max-cached-beatmaps-count MAX_CACHED_BEATMAPS_COUNT]
                       [--additional-count ADDITIONAL_COUNT]
-                      {performance,leaderboard,score,rating,all} ...
+                      {performance,leaderboard,score,accuracy-rank,rating,all} ...
 ```
 
 :::tip Tip
@@ -73,6 +73,19 @@ uv run --no-sync python tools/recalculate.py score -h
 
 This command recalculates `total_score` using the mod multiplier and rebuilds
 the leaderboard.
+
+## Recalculate Accuracy and Rank
+
+If you changed accuracy calculation or ranking-related settings, use the
+`accuracy-rank` subcommand to recalculate score accuracy and rank, then rebuild
+best-score and leaderboard data.
+
+```sh
+uv run --no-sync python tools/recalculate.py accuracy-rank -h
+```
+
+It supports filtering with `--user-id`, `--mode`, `--beatmap-id`, and
+`--beatmapset-id`, or processing all scores with `--all`.
 
 ## Recalculate Star Ratings
 

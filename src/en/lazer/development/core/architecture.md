@@ -22,24 +22,24 @@ main components are:
 
 ## Core Directories
 
-| Path                 | Purpose                                                                                                                    |
-| -------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| `main.py`            | FastAPI application entrypoint. Registers routers, middleware, exception handlers, and lifespan.                           |
-| `app/router/`        | API routers grouped by v1, v2, notification, private, auth, file, redirect, lio, and related modules.                      |
-| `app/database/`      | SQLModel database tables, database response models, and the `DatabaseModel` base class.                                    |
-| `app/models/`        | Non-database models, such as enums, request/response structures, events, mods, and score helper structures.                |
-| `app/service/`       | Core business logic. Complex business logic should not be placed in routers.                                               |
-| `app/tasks/`         | Startup tasks, shutdown tasks, and APScheduler jobs.                                                                       |
-| `app/dependencies/`  | FastAPI / FastDepends dependency injection for database, Redis, authentication, rate limits, fetcher, scheduler, and more. |
-| `app/helpers/`       | Common helpers for background tasks, time, strings, GeoIP, asset proxy, and related utilities.                             |
-| `app/fetcher/`       | Fetches beatmaps, users, and other data from upstream or external services.                                                |
-| `app/calculating/`   | Difficulty, performance, mods, and ruleset-related calculation code.                                                       |
-| `app/plugins/`       | Plugin loading, event hub, plugin API router, and plugin migration integration.                                            |
-| `app/storage/`       | Local storage or object storage related logic.                                                                             |
-| `migrations/`        | Core database migrations.                                                                                                  |
-| `packages/`          | uv workspace packages, such as the migration tool.                                                                         |
-| `static/`            | Default definitions, static data, and generated ruleset/mods resources.                                                    |
-| `scripts/`, `tools/` | Operational scripts, generation scripts, and one-off maintenance tools.                                                    |
+| Path                 | Purpose                                                                                                                                                                                                            |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `main.py`            | FastAPI application entrypoint. Registers routers, middleware, exception handlers, and lifespan.                                                                                                                   |
+| `app/router/`        | API routers grouped by v1, v2, notification, private, auth, file, redirect, lio, and related modules.                                                                                                              |
+| `app/database/`      | SQLModel database tables, database response models, and the `DatabaseModel` base class.                                                                                                                            |
+| `app/models/`        | Non-database models, such as enums, request/response structures, events, mods, and score helper structures.                                                                                                        |
+| `app/service/`       | Core business logic. Complex business logic should not be placed in routers.                                                                                                                                       |
+| `app/tasks/`         | Startup tasks, shutdown tasks, and APScheduler jobs.                                                                                                                                                               |
+| `app/dependencies/`  | FastAPI / FastDepends dependency injection for database, Redis, authentication, rate limits, fetcher, scheduler, and more.                                                                                         |
+| `app/helpers/`       | Common helpers for background tasks, time, strings, GeoIP, asset proxy, and related utilities.                                                                                                                     |
+| `app/fetcher/`       | Fetches beatmaps, users, and other data from upstream or external services.                                                                                                                                        |
+| `app/calculating/`   | Difficulty, performance, mods, and ruleset-related calculation code.                                                                                                                                               |
+| `app/plugins/`       | Plugin loading, event hub, plugin API router, and plugin migration integration.                                                                                                                                    |
+| `app/storage/`       | Local storage or object storage related logic.                                                                                                                                                                     |
+| `migrations/`        | Core database migrations.                                                                                                                                                                                          |
+| `packages/`          | uv workspace packages, such as the migration tool.                                                                                                                                                                 |
+| `static/`            | Static data and generated resources: mods.json, ruleset version hashes, plugin metadata schema, templates, etc.; config definitions are generated from `app/config.py` by `scripts/generate_config_definition.py`. |
+| `scripts/`, `tools/` | Operational scripts, generation scripts, and one-off maintenance tools.                                                                                                                                            |
 
 ## Application Startup Order
 
@@ -95,6 +95,9 @@ Core routers are mounted after the application is created:
 - `auth_router`
 - `private_router`
 - `lio_router`
+- `wiki_asset_router` (`/wiki/images/...`)
+- `content_asset_router` (`/content/images/...`)
+- `media_url_router` (`/media-url`)
 
 Plugin routers are mounted during lifespan after plugins are loaded. Do not
 mount experimental core APIs on the plugin router, and do not place plugin-only

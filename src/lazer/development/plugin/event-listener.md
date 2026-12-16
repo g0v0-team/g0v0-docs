@@ -9,7 +9,7 @@
 你可以使用 `listen` 装饰器来监听事件：
 
 ```python
-from app.plugins import listen
+from app.plugins.event_hub import listen
 from app.models.events import MessageSentEvent
 
 @listen
@@ -42,7 +42,7 @@ hub.subscribe_event(my_event_handler)
 g0v0 核心功能会在特定的时刻触发一些内置事件，例如用户注册成功、成绩提交等。你可以监听这些事件来实现特定的功能。例如：
 
 ```python
-from app.plugins import listen
+from app.plugins.event_hub import listen
 from app.models.events import UserRegisteredEvent
 from app.dependencies.database import Database
 from app.database import User

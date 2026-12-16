@@ -25,7 +25,11 @@ Before deploying a frontend, you should at least review these settings:
   frontend enables Cloudflare Turnstile
 
 For the full description of these settings, see
-[Configurations](../reference/configurations.md).
+[Configurations](../reference/configurations.md). If you have migrated to the v2
+configuration, the corresponding entries are `FrontendUrl`, `CORSAllowUrls`,
+`OsuWebClientId`, and `OsuWebClientSecret` in `general.json`, and
+`EnableTurnstileVerification` / `TurnstileSecretKey` in `verification.json`; see
+[v2 Configurations](../reference/v2-configurations.md).
 
 If you use **AWS S3** or Cloudflare R2 storage and let the frontend access
 avatars, covers, or other static assets directly, also allow the frontend domain
@@ -40,9 +44,9 @@ A frontend deployment usually requires changes to:
 - verification settings such as the Turnstile Site Key
 - branding information such as title, icons, and analytics scripts
 
-Also, if your hosting platform does not automatically handle single-page app
-routing, you must configure an SPA fallback that rewrites frontend routes to
-`index.html`.
+If your frontend is still a single-page app hosted on a platform that does not
+handle client-side routing fallback, you also need an SPA fallback rule. This is
+not necessary for gusou-lazer-web (Next.js), described below.
 
 ### Frontend Attribution Requirement
 
@@ -59,21 +63,28 @@ the frontend repository README or site footer.
 
 ## [gusou-lazer-web](https://github.com/g0v0-team/gusou-lazer-web)
 
-gusou-lazer-web is a Vite-based static frontend and works well on Vercel,
-Netlify, Cloudflare Pages, or your own NGINX server.
+gusou-lazer-web is the **Next.js** web client for g0v0 server. Public pages are
+server-rendered per request by the App Router, with independent indexable
+language versions at `/en` and `/zh`; some complex interactive pages still use a
+React Router compatibility layer. It requires a Node.js runtime and is **no
+longer a Vite static site that can be dropped onto any static host**.
+
+It works well on Vercel and similar platforms that support Node.js/Next.js. You
+can also self-host it by running `pnpm start` with Node.js behind a reverse
+proxy such as NGINX.
 
 :::warning Note
 
-When deploying gusou-lazer-web, do not change only the frontend `.env` file. If
-you change domains, CORS, the Web OAuth Client, or Turnstile, update the backend
-configuration as well.
+When deploying gusou-lazer-web, do not change only the frontend environment
+variables. If you change domains, CORS, the Web OAuth Client, or Turnstile,
+update the backend configuration as well.
 
 :::
 
 ### Change Frontend Configuration
 
-gusou-lazer-web's web login flow depends on OAuth. You must change the backend
-`OSU_WEB_CLIENT_ID` and `OSU_WEB_CLIENT_SECRET`.
+gusou-lazer-web's web login and token refresh flows depend on OAuth. You must
+change the backend `OSU_WEB_CLIENT_ID` and `OSU_WEB_CLIENT_SECRET`.
 
 :::tip Tip
 
@@ -86,7 +97,7 @@ g0v0, user-created OAuth client IDs start from `10`.
 You can generate a new `OSU_WEB_CLIENT_SECRET` like this:
 
 ```sh
-openssl rand -hex 32
+openssl rand -hex 40
 ```
 
 `OSU_WEB_CLIENT_SECRET` should be replaced with the generated secret. After you
@@ -97,29 +108,39 @@ First, fork
 your own GitHub account, and make code and configuration changes in your own
 fork.
 
-In `.env`, you should at least confirm these values:
+In `.env` (or `.env.local`), you should at least confirm these values:
 
 ```dotenv
-VITE_API_BASE_URL=https://lazer-api.example.com
-VITE_TURNSTILE_SITE_KEY=your_turnstile_site_key
+NEXT_PUBLIC_API_BASE_URL=https://lazer-api.example.com
+NEXT_PUBLIC_SITE_URL=https://osu.example.com
+NEXT_PUBLIC_TURNSTILE_SITE_KEY=your_turnstile_site_key
 ```
 
-If your hosting platform proxies `/api/*` to the backend, you can use:
+- `NEXT_PUBLIC_API_BASE_URL`: backend API base URL; falls back to
+  `https://lazer-api.g0v0.top` when unset.
+- `NEXT_PUBLIC_SITE_URL`: public site origin used for absolute URLs in
+  canonical, hreflang, Open Graph, robots, and sitemap.
+- `NEXT_PUBLIC_TURNSTILE_SITE_KEY`: Cloudflare Turnstile site key; when
+  Turnstile is enabled it must match the backend `TURNSTILE_SECRET_KEY`.
+- `BEATMAPSETS_SSR_ACCESS_TOKEN` (optional, server-only): access token used when
+  the server prefetches beatmapset search results. Do **not** prefix it with
+  `NEXT_PUBLIC_`, or it will end up in the browser bundle. When unset, SSR tries
+  an anonymous request and falls back to an anonymous result on 401.
 
-```dotenv
-VITE_API_BASE_URL=/api
-```
+`NEXT_PUBLIC_` variables are embedded into the browser bundle; never put secrets
+in them.
 
 Besides environment variables, you may also need to adjust these files:
 
-| File                      | Description                                                                                                            |
-| ------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| `src/utils/api/config.ts` | If you changed `OSU_WEB_CLIENT_ID` or `OSU_WEB_CLIENT_SECRET` on the backend, update the same values here.             |
-| `index.html`              | Change the page title, description, and analytics scripts.                                                             |
-| `public/`                 | Replace logos, backgrounds, and other static assets.                                                                   |
-| `vercel.json`             | If your platform does not read Vercel rules directly, copy its rewrite and proxy behavior into your platform settings. |
+| File                      | Description                                                                                                                                                                                                          |
+| ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/utils/api/config.ts` | Contains `web_client_id` / `web_client_secret` (and `osu_client_id` / `osu_client_secret`); update the web pair if you change backend `OSU_WEB_CLIENT_*`, and the game pair if you change the launcher OAuth client. |
+| `src/app/manifest.ts`     | Change the PWA name, description, theme colour, and icons.                                                                                                                                                           |
+| `public/`                 | Replace logos, backgrounds, favicon, and other static assets.                                                                                                                                                        |
+| `next.config.ts`          | Change Next.js settings, redirects (for example `/home/password-reset` opened by the lazer client is redirected to `/password-reset`), and image configuration.                                                      |
+| `vercel.json`             | Keeps the Next.js framework configuration, CORS headers, and redirects from the old domains to the new domain; migrate these rules if your platform does not read Vercel config.                                     |
 
-### Build the Frontend
+### Build and Run the Frontend Locally
 
 If you want to verify the build locally, install dependencies in your fork and
 run:
@@ -128,47 +149,51 @@ run:
 corepack enable
 pnpm install
 pnpm build
+pnpm start
 ```
 
-After the build finishes, the generated static files will be placed in `dist/`.
+`pnpm build` writes the build output to `.next/`, and `pnpm start` runs the
+Node.js server that serves pages and SSR. Node.js 20 or newer is required.
 
 ### Deploy to Vercel and Similar Platforms
 
-If you are deploying to Vercel, Netlify, Cloudflare Pages, or similar Git-based
-static hosting platforms, use settings like these:
+If you are deploying to a platform with built-in Next.js support such as Vercel:
 
 1. Import your own fork into the hosting platform.
 2. Use the `main` branch from your fork.
-3. Set the runtime to Node.js 20+.
+3. Choose Next.js as the framework (Vercel detects it automatically) and Node.js
+   20+ as the runtime.
 4. Use `corepack enable && pnpm install --frozen-lockfile` as the install
    command.
 5. Use `pnpm build` as the build command.
-6. Use `dist` as the output directory.
-7. Add `VITE_API_BASE_URL` and `VITE_TURNSTILE_SITE_KEY` as environment
-   variables.
+6. Vercel uses `.next` as the output directory and handles SSR automatically.
+7. Add `NEXT_PUBLIC_API_BASE_URL`, `NEXT_PUBLIC_SITE_URL`,
+   `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, and optionally
+   `BEATMAPSETS_SSR_ACCESS_TOKEN` as environment variables.
 
 If you use Vercel, the repository `vercel.json` can be used as the default
-reference.
+reference; it also redirects the old domains `lazer.g0v0.top` and `www.g0v0.top`
+to `https://osu.g0v0.top`.
 
-gusou-lazer-web uses React Router with `BrowserRouter`, so an SPA fallback rule
-is required. Without it, refreshing routes such as `/login`, `/register`, or
-`/rankings` will return 404.
+For self-hosting (for example a VPS with NGINX), run `pnpm start` after building
+and reverse proxy your domain to the Node.js port; do not expose `.next/` as a
+plain static directory.
 
-If your hosting platform supports API proxying, it is recommended to:
+gusou-lazer-web handles routing with the Next.js App Router together with its
+built-in React Router compatibility layer, so it does not need the `index.html`
+SPA fallback rewrite used by traditional SPAs.
 
-- proxy `/api/*` to `https://lazer-api.example.com/api/*`
-- set `VITE_API_BASE_URL` to `/api`
-
-If your hosting platform does not support proxying, set `VITE_API_BASE_URL` to
-the full backend API URL and allow the frontend domain in `CORS_URLS` on the
-backend.
+The recommended setup is to set `NEXT_PUBLIC_API_BASE_URL` to the public backend
+API URL (for example `https://lazer-api.example.com`) and allow the frontend
+domain in the backend `CORS_URLS` (v2: `CORSAllowUrls`); also set `FRONTEND_URL`
+(v2: `FrontendUrl`) to the frontend site URL.
 
 ### Test Login
 
-After deployment, test it by opening the frontend login page directly:
+After deployment, open the language-prefixed login page:
 
 ```text
-https://your-frontend-domain.com/login
+https://your-frontend-domain.com/en/login
 ```
 
 If the page opens correctly and login works, the frontend address, backend API

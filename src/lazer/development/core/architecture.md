@@ -18,24 +18,24 @@
 
 ## 核心目录
 
-| 路径                 | 作用                                                                               |
-| -------------------- | ---------------------------------------------------------------------------------- |
-| `main.py`            | FastAPI 应用入口，注册路由、中间件、异常处理和 lifespan。                          |
-| `app/router/`        | API 路由，按 v1、v2、notification、private、auth、file、redirect、lio 等分组。     |
-| `app/database/`      | SQLModel 数据库表、数据库响应模型和 `DatabaseModel` 基类。                         |
-| `app/models/`        | 非数据库模型：枚举、请求/响应结构、事件、mods、score 辅助结构等。                  |
-| `app/service/`       | 核心业务逻辑；路由中不应堆积复杂业务。                                             |
-| `app/tasks/`         | 启动任务、关闭任务和 APScheduler 定时任务。                                        |
-| `app/dependencies/`  | FastAPI / FastDepends 依赖注入：数据库、Redis、鉴权、限流、fetcher、scheduler 等。 |
-| `app/helpers/`       | 通用辅助能力：后台任务、时间、字符串、GeoIP、资源代理等。                          |
-| `app/fetcher/`       | 从 上游 官方或外部服务获取谱面、用户等数据。                                       |
-| `app/calculating/`   | 难度、表现分、mods 与 ruleset 相关计算。                                           |
-| `app/plugins/`       | 插件加载、事件中心、插件 API 路由与插件迁移集成。                                  |
-| `app/storage/`       | 本地或对象存储相关逻辑。                                                           |
-| `migrations/`        | 核心数据库迁移。                                                                   |
-| `packages/`          | uv workspace 包，例如迁移工具。                                                    |
-| `static/`            | 默认配置定义、静态数据和生成出的 ruleset/mods 资源。                               |
-| `scripts/`、`tools/` | 运维脚本、生成脚本和一次性维护工具。                                               |
+| 路径                 | 作用                                                                                                                                                         |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `main.py`            | FastAPI 应用入口，注册路由、中间件、异常处理和 lifespan。                                                                                                    |
+| `app/router/`        | API 路由，按 v1、v2、notification、private、auth、file、redirect、lio 等分组。                                                                               |
+| `app/database/`      | SQLModel 数据库表、数据库响应模型和 `DatabaseModel` 基类。                                                                                                   |
+| `app/models/`        | 非数据库模型：枚举、请求/响应结构、事件、mods、score 辅助结构等。                                                                                            |
+| `app/service/`       | 核心业务逻辑；路由中不应堆积复杂业务。                                                                                                                       |
+| `app/tasks/`         | 启动任务、关闭任务和 APScheduler 定时任务。                                                                                                                  |
+| `app/dependencies/`  | FastAPI / FastDepends 依赖注入：数据库、Redis、鉴权、限流、fetcher、scheduler 等。                                                                           |
+| `app/helpers/`       | 通用辅助能力：后台任务、时间、字符串、GeoIP、资源代理等。                                                                                                    |
+| `app/fetcher/`       | 从 上游 官方或外部服务获取谱面、用户等数据。                                                                                                                 |
+| `app/calculating/`   | 难度、表现分、mods 与 ruleset 相关计算。                                                                                                                     |
+| `app/plugins/`       | 插件加载、事件中心、插件 API 路由与插件迁移集成。                                                                                                            |
+| `app/storage/`       | 本地或对象存储相关逻辑。                                                                                                                                     |
+| `migrations/`        | 核心数据库迁移。                                                                                                                                             |
+| `packages/`          | uv workspace 包，例如迁移工具。                                                                                                                              |
+| `static/`            | 静态数据与生成出的资源：mods.json、ruleset 版本哈希、插件元数据 schema、模板等；配置定义由 `scripts/generate_config_definition.py` 从 `app/config.py` 生成。 |
+| `scripts/`、`tools/` | 运维脚本、生成脚本和一次性维护工具。                                                                                                                         |
 
 ## 应用启动顺序
 
@@ -80,6 +80,9 @@
 - `auth_router`
 - `private_router`
 - `lio_router`
+- `wiki_asset_router`（`/wiki/images/...`）
+- `content_asset_router`（`/content/images/...`）
+- `media_url_router`（`/media-url`）
 
 插件路由会在 lifespan 中随插件加载后挂载。不要把核心实验 API 挂到插件路由，也不要把插件专用 API 放进核心
 `private_router`。

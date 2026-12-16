@@ -17,7 +17,7 @@ welcome message.
 
 ```python
 from app.database import User
-from app.plugins import listen
+from app.plugins.event_hub import listen
 from app.dependencies.bot import BanchoBot
 from app.dependencies.database import Database
 from app.models.events import UserRegisteredEvent
@@ -86,7 +86,7 @@ efficient. Plugins can also independently use FastDepends to manage their own
 services and resources.
 
 ```python
-from app.plugins import listen
+from app.plugins.event_hub import listen
 
 from fast_depends import Depends
 

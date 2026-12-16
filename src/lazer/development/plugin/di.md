@@ -18,7 +18,7 @@ async def my_plugin_service():
 你可以在事件监听器中使用 `Depends` 来注入这个依赖：
 
 ```python
-from app.plugins import listen
+from app.plugins.event_hub import listen
 from fast_depends import Depends
 
 

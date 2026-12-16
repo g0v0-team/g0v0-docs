@@ -184,9 +184,9 @@ fields. For example:
 ```python
 data = await db.get(Data, 1)
 # By default, only normal fields and computed fields are output
-print(Data.transform(data))
+print(await Data.transform(data))
 # Output the `secret_info` field
-print(Data.transform(data, includes=["secret_info"]))
+print(await Data.transform(data, includes=["secret_info"]))
 ```
 
 ### Computation Context and Nested Includes
@@ -210,7 +210,7 @@ In the `transform()` method, you need to pass the context through the
 
 ```python {5}
 data = await db.get(Data, 1)
-print(Data.transform(
+print(await Data.transform(
         data,
         includes=["name_length"],
         multiplier=2,
@@ -227,7 +227,10 @@ includes. Simply accept an additional `includes` parameter and pass it to the
 @staticmethod
 async def sub_table(session: AsyncSession, data: "Data", includes: list[str] = []) -> list[SubDataDict]:
     sub_data_list = await session.query(SubData).filter(SubData.data_id == data.id).all()
-    return [SubData.transform(sub_data, includes=includes) for sub_data in sub_data_list]
+    result = []
+    for sub_data in sub_data_list:
+        result.append(await SubData.transform(sub_data, includes=includes))
+    return result
 ```
 
 ### Using with Pydantic and API Documentation
@@ -251,7 +254,7 @@ Similarly, you can use this `TypedDict` type in FastAPI's API documentation:
 )
 async def get_data(data_id: int, db: Database):
     data = await db.get(Data, data_id)
-    return Data.transform(data, includes=["secret_info"])
+    return await Data.transform(data, includes=["secret_info"])
 ```
 
 For this situation, g0v0 also provides a shortcut. You can use the `api_doc`
@@ -273,7 +276,7 @@ from app.utils import api_doc
 )
 async def get_data(data_id: int, db: Database):
     data = await db.get(Data, data_id)
-    return Data.transform(data, includes=["secret_info"])
+    return await Data.transform(data, includes=["secret_info"])
 ```
 
 In Swagger UI, it displays as follows:

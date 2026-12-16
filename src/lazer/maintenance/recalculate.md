@@ -13,7 +13,7 @@
 ```sh
 usage: recalculate.py [-h] [--dry-run] [--concurrency CONCURRENCY] [--output-csv OUTPUT_CSV] [--max-cached-beatmaps-count MAX_CACHED_BEATMAPS_COUNT]
                       [--additional-count ADDITIONAL_COUNT]
-                      {performance,leaderboard,score,rating,all} ...
+                      {performance,leaderboard,score,accuracy-rank,rating,all} ...
 ```
 
 :::tip 提示
@@ -67,6 +67,18 @@ uv run --no-sync python tools/recalculate.py score -h
 ```
 
 此命令使用 mod 倍率重新计算分数的 `total_score` 并重建排行榜。
+
+## 重新计算准确率与排名
+
+如果你修改了准确率计算或排名相关设置，可以使用子命令 `accuracy-rank`
+重新计算成绩的准确率与排名，并重建最佳成绩与排行榜数据。
+
+```sh
+uv run --no-sync python tools/recalculate.py accuracy-rank -h
+```
+
+支持 `--user-id`、`--mode`、`--beatmap-id`、`--beatmapset-id` 过滤，或使用
+`--all` 处理全部成绩。
 
 ## 重新计算难度星级 (Star Ratings)
 

@@ -48,7 +48,7 @@ If you do not use Dev Container, prepare the following yourself:
 - MySQL, accessed through `aiomysql`.
 - Redis, used by cache, chat messages, binary data, and blocking subscriptions
   through different connections.
-- Optional spectator, performance, object storage, email, GeoIP, and frontend
+- Optional Realtime, performance, object storage, email, GeoIP, and frontend
   services.
 
 ## Configuration
@@ -63,7 +63,7 @@ Pay special attention to the following:
 
 - Do not commit real `.env` files, secrets, passwords, tokens, database URLs, or
   object storage credentials.
-- `SECRET_KEY` must not keep the default value. You can generate one with
+- `JWT_SECRET_KEY` must not keep the default value. You can generate one with
   `openssl rand -hex 32`.
 - `OSU_WEB_CLIENT_SECRET` must not keep the default value. You can generate one
   with `openssl rand -hex 40`.
@@ -105,8 +105,9 @@ related values from `app.config.settings`:
 uv run python main.py
 ```
 
-Or use the Dev Container startup script, which starts `spectator-server` and
-`performance-server` together if both exist:
+Or use the Dev Container startup script, which waits for the compose-provided
+`performance-server` to become ready and then starts the FastAPI development
+server:
 
 ```bash
 ./.devcontainer/start-dev.sh

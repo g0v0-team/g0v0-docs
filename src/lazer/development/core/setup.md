@@ -39,7 +39,7 @@ Container，以避免本机 MySQL、Redis、系统依赖和 .NET 服务版本不
 
 - MySQL（通过 `aiomysql` 访问）。
 - Redis（缓存、聊天消息、二进制数据与阻塞订阅会使用不同连接）。
-- 可选的 spectator、performance、对象存储、邮件、GeoIP 与前端服务。
+- 可选的 Realtime、performance、对象存储、邮件、GeoIP 与前端服务。
 
 ## 配置
 
@@ -52,7 +52,7 @@ cp .env.example .env
 必须特别注意：
 
 - 不要提交真实 `.env`、密钥、密码、token、数据库地址或对象存储凭据。
-- `SECRET_KEY` 不应保留默认值；可用 `openssl rand -hex 32` 生成。
+- `JWT_SECRET_KEY` 不应保留默认值；可用 `openssl rand -hex 32` 生成。
 - `OSU_WEB_CLIENT_SECRET` 不应保留默认值；可用 `openssl rand -hex 40` 生成。
 - 本地无 HTTPS 且需要 lazer 直接连接时，可按
   [lazer 测试服务器文档](https://github.com/ppy/osu/wiki/Testing-web-server-full-stack-with-osu!#basics)处理客户端 SSL 限制。
@@ -90,8 +90,8 @@ uv run uvicorn main:app --reload --host 0.0.0.0 --port 8000
 uv run python main.py
 ```
 
-或者使用 Dev Container 中的启动脚本（同时启动 `spectator-server` 和
-`performance-server`，需要这两者存在）：
+或者使用 Dev Container 中的启动脚本（会等待 compose 提供的 `performance-server`
+就绪后启动 FastAPI 开发服务器）：
 
 ```bash
 ./.devcontainer/start-dev.sh

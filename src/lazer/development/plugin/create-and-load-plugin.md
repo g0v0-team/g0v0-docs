@@ -34,18 +34,27 @@ mkdir migrations
 每个插件都需要一个 `plugin.json` 文件来描述插件的基本信息。以下是一个示例
 `plugin.json` 文件：
 
-```jsonc
+```json
 {
-  "id": "my_plugin", // 插件的唯一标识符。这将用作数据库的前缀和 API 的前缀等。
-  "name": "My Plugin", // 插件的名称。
-  "version": "1.0.0", // 插件的版本号。
-  "description": "A sample plugin named My Plugin.", // 插件的描述信息。
-  "author": "Your Name", // 插件的作者信息。
-  "dependencies": [], // 插件的依赖项列表，可以留空。填入其他插件的 id 来声明依赖关系。
+  "id": "my_plugin",
+  "name": "My Plugin",
+  "version": "1.0.0",
+  "description": "A sample plugin named My Plugin.",
+  "author": "Your Name",
+  "dependencies": []
 }
 ```
 
 将上述内容保存为 `plugins/my_plugin/plugin.json`。
+
+`plugin.json` 会被按严格 JSON 解析（不能带注释或尾随逗号）。字段说明：
+
+- `id`：必填，只能包含小写字母、数字、`-` 和
+  `_`，会用作数据库表前缀与 API 前缀。
+- `name`、`author`、`version`：必填。
+- `description`：可选。
+- `dependencies`：可选，其他插件 id 的数组。
+- 不允许出现未定义的额外字段。
 
 ## Hello World
 

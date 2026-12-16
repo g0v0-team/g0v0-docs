@@ -358,28 +358,76 @@ the local version.
   behaviour, with improved spinner accuracy and classic slider input tracking.
 - The standard ruleset settings gain a "Show slider head judgements" toggle.
 
-## V2 results screen <Badge type="g0v0" text="v2026.1012.0-g0v0" />
+## Results screen styles <Badge type="g0v0" text="v2026.1012.0-g0v0" /> <Badge type="g0v0" text="v2026.1205.0-g0v0" />
 
-- The client ships a redesigned results screen (the **g0v0 V2** style, off by
-  default), switchable together with the Default and Torii (Legacy) styles under
-  **Settings > User Interface > Results screen style**.
+- The client ships the redesigned **g0v0! V2** results screen and uses it as the
+  default results style. Under **Settings > User Interface > Results screen
+  style** you can switch between Follow current skin, lazer V1, g0v0! V2, Argon
+  (New, ported from the upstream Argon layout), and Legacy.
 - The layout is reworked: an accuracy ring and rank emblem (with ring animation
   and sound), PP change and combo / accuracy statistic changes relative to the
   previous play, and a score flair animation.
 - FC / SS estimate: plays that are not a full combo show an "if FC" PP estimate,
   and already-FC'd plays show an SS estimate; the estimate is clickable to
   toggle between SS and SSH (when Hidden is enabled) and has tooltips.
+- Local scores opened from leaderboards also respect the selected results screen
+  style.
 
-## Torii legacy interface <Badge type="g0v0" text="v2026.1012.0-g0v0" />
+## Legacy interface <Badge type="g0v0" text="v2026.1012.0-g0v0" />
 
 - The client ships legacy interface components ported from
-  [Torii](https://github.com/ShikkesoraSIM/torii-osu) (MIT licensed, pinned to a
+  [Torii](https://github.com/ShikkesoraSIM/torii) (MIT licensed, pinned to a
   specific source revision): the legacy song select with its footer button bar,
   and the legacy results screen (including the legacy ranking details panel).
+  The UI consistently calls this style **Legacy**.
 - The results screen style can be switched under **Settings > User Interface >
-  Results screen style** (Default / g0v0 V2 / Torii (Legacy)); the legacy song
-  select toggles live in the **Song Select Appearance** subsection of the user
+  Results screen style** (see the previous section); the legacy song select
+  toggles live in the **Song Select Appearance** subsection of the user
   interface settings (legacy song select, Inter font, etc.).
+
+## Stable-style UI and rendering <Badge type="g0v0" text="v2026.1205.0-g0v0" />
+
+- A stable-style UI is available for the main menu, notifications, the whole
+  song select, the results screen, gameplay, and the FPS counter, switchable
+  from the settings overlay.
+- Sliders and spinners can be rendered as stable does.
+
+## Recording, streaming, and video export <Badge type="g0v0" text="v2026.1205.0-g0v0" />
+
+- Live capture/streaming and offline video export are supported, driven by
+  ffmpeg or by Media Foundation on Windows.
+- "Export as video" is available from the results screen, the leaderboard
+  context menu, and the legacy song select.
+
+## Editor, screenshots, and personalisation <Badge type="g0v0" text="v2026.1205.0-g0v0" />
+
+- The beatmap editor gains a hitsounding editor: a five-track sample timeline
+  where you can add and edit sample points and their volume, select and move
+  them with shortcuts, audition sounds, and browse a sample gallery.
+- A hidden screenshot management overlay in the top bar lists all uploaded
+  screenshots with hit counts, lets you copy links, and delete them.
+- Hold the right mouse button on the main menu to open the background editor:
+  pick a skin, a beatmap, or a seasonal background, pin one so it always shows,
+  and export the current background as PNG.
+- Any beatmapset can supply the menu theme music instead of a random theme,
+  optionally starting from the beatmap's preview point; the choice applies on
+  the next launch.
+- The setup wizard can import from stable or another lazer installation.
+- Online content overlays (beatmaps, changelog, news, wiki, rankings, and user
+  search) show a placeholder explaining failures, offer retry, and let you copy
+  details for a report.
+- When a score cannot be submitted, gameplay loading is blocked by a popup that
+  lets you resolve the submission issue first or play locally.
+
+## Other UI improvements <Badge type="g0v0" text="v2026.1101.0-g0v0" /> <Badge type="g0v0" text="v2026.1111.1-g0v0" /> <Badge type="g0v0" text="v2026.1205.0-g0v0" />
+
+- Top toolbar icon buttons can be reordered and hidden; a new image preview
+  overlay supports zooming, copying the link, and saving the image.
+- The wiki overlay gains a language switcher and loads Markdown images from
+  custom endpoints; the changelog uses rewritten release stream templates.
+- The default UI font is now Figtree; score submission prompts are localised.
+- A performance notice appears on battery power or when processor acceleration
+  is limited.
 
 ## Branding and UI
 

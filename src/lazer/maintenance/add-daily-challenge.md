@@ -56,4 +56,14 @@ HSET daily_challenge:%Y-%m-%d allowed_mods [额外Freemod，可选，默认为�
 
 ## 生效
 
-等待 UTC 0 点后或者重启服务器，服务器会自动应用每日挑战。
+每日挑战由内置调度任务处理：
+
+- 每天 UTC 00:01 的 `daily_challenge_create` 任务读取当天
+  `daily_challenge:%Y-%m-%d`
+  的 Redis 数据，由 BanchoBot 创建对应分类的多人房间；当天房间已存在时跳过，缺少必要数据或创建失败时会在 5 分钟后重试。
+- 服务启动时也会执行一次
+  `daily_challenge_job`，因此重启服务器同样会应用当天的每日挑战。
+- UTC 00:01 的 `daily_challenge_last_top`
+  任务结算前一天的挑战结果，更新前 10%/50% 名次计数与每日/每周连续参与统计。
+
+手动向 Redis 写入或通过脚本添加后，无需重启客户端；等待任务执行或重启服务器即可生效。

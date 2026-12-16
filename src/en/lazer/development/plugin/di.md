@@ -22,7 +22,7 @@ async def my_plugin_service():
 You can use `Depends` in event listeners to inject this dependency:
 
 ```python
-from app.plugins import listen
+from app.plugins.event_hub import listen
 from fast_depends import Depends
 
 

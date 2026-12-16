@@ -36,18 +36,28 @@ mkdir migrations
 Each plugin needs a `plugin.json` file to describe the plugin's basic
 information. Here is an example `plugin.json` file:
 
-```jsonc
+```json
 {
-  "id": "my_plugin", // Unique identifier for the plugin. This will be used as database prefix, API prefix, etc.
-  "name": "My Plugin", // Name of the plugin.
-  "version": "1.0.0", // Version number of the plugin.
-  "description": "A sample plugin named My Plugin.", // Description of the plugin.
-  "author": "Your Name", // Author information.
-  "dependencies": [], // List of plugin dependencies, can be left empty. Enter other plugin ids to declare dependencies.
+  "id": "my_plugin",
+  "name": "My Plugin",
+  "version": "1.0.0",
+  "description": "A sample plugin named My Plugin.",
+  "author": "Your Name",
+  "dependencies": []
 }
 ```
 
 Save the above content as `plugins/my_plugin/plugin.json`.
+
+`plugin.json` is parsed as strict JSON (comments and trailing commas are not
+allowed). Fields:
+
+- `id`: required; only lowercase letters, digits, `-` and `_` are allowed. It is
+  used as the database table prefix and the API prefix.
+- `name`, `author`, `version`: required.
+- `description`: optional.
+- `dependencies`: optional array of other plugin ids.
+- Unknown fields are not allowed.
 
 ## Hello World
 

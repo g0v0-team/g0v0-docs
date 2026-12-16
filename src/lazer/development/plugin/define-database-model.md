@@ -167,9 +167,9 @@ secret_info: OnDemand[str | None] = Field(max_length=255, nullable=False)
 ```python
 data = await db.get(Data, 1)
 # 默认只输出普通字段和计算字段
-print(Data.transform(data))
+print(await Data.transform(data))
 # 输出 `secret_info` 字段
-print(Data.transform(data, includes=["secret_info"]))
+print(await Data.transform(data, includes=["secret_info"]))
 ```
 
 ### 计算上下文和嵌套 include
@@ -191,7 +191,7 @@ async def name_length(
 
 ```python {5}
 data = await db.get(Data, 1)
-print(Data.transform(
+print(await Data.transform(
         data,
         includes=["name_length"],
         multiplier=2,
@@ -207,7 +207,10 @@ print(Data.transform(
 @staticmethod
 async def sub_table(session: AsyncSession, data: "Data", includes: list[str] = []) -> list[SubDataDict]:
     sub_data_list = await session.query(SubData).filter(SubData.data_id == data.id).all()
-    return [SubData.transform(sub_data, includes=includes) for sub_data in sub_data_list]
+    result = []
+    for sub_data in sub_data_list:
+        result.append(await SubData.transform(sub_data, includes=includes))
+    return result
 ```
 
 ### 在 Pydantic 和 API 文档中使用
@@ -231,7 +234,7 @@ DataDictAdapter = TypeAdapter(Data.generate_typeddict(includes=["secret_info"]))
 )
 async def get_data(data_id: int, db: Database):
     data = await db.get(Data, data_id)
-    return Data.transform(data, includes=["secret_info"])
+    return await Data.transform(data, includes=["secret_info"])
 ```
 
 对于这种情况，g0v0 还提供了一个快捷方式，你可以使用 `api_doc`
@@ -253,7 +256,7 @@ from app.utils import api_doc
 )
 async def get_data(data_id: int, db: Database):
     data = await db.get(Data, data_id)
-    return Data.transform(data, includes=["secret_info"])
+    return await Data.transform(data, includes=["secret_info"])
 ```
 
 在 Swagger UI 中，显示如下：

@@ -52,6 +52,8 @@ services:
     volumes:
       - ./logs:/app/logs
       - ./config:/app/config
+      - ./plugins:/app/plugins
+      - ./static:/app/static
 
       # 如果你使用本地存储，启用这两个。
       # - ./replays:/app/replays

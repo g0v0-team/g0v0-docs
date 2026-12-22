@@ -8,10 +8,9 @@
   /* Primary color system */
   --hue: 244;
   --profile-color: #008ce9;
-  --osu-pink: var(--profile-color);
 
   /* Map to VitePress brand colors */
-  --vp-c-brand-1: var(--osu-pink);
+  --vp-c-brand-1: var(--profile-color);
   --vp-c-brand-2: oklch(0.78 0.11 var(--hue));
   --vp-c-brand-3: oklch(0.68 0.13 var(--hue));
   --vp-c-brand-soft: rgba(92, 169, 229, 0.18);
@@ -87,7 +86,7 @@ body {
 
 @keyframes gradient-shift {
   0% {
-    background-position: 0% 50%;
+    background-position: 0 50%;
   }
 
   50% {
@@ -95,26 +94,8 @@ body {
   }
 
   100% {
-    background-position: 0% 50%;
+    background-position: 0 50%;
   }
-}
-
-/* ---------- Hero Button Style ---------- */
-
-.VPButton.brand {
-  background: var(--osu-pink) !important;
-  border-radius: 14px;
-  box-shadow: 0 6px 18px rgba(92, 169, 229, 0.35);
-}
-
-.VPButton.brand:hover {
-  filter: brightness(0.95);
-  transform: translateY(-2px);
-}
-
-.VPButton.alt {
-  border-radius: 14px;
-  border: 2px solid var(--osu-pink);
 }
 
 /* ---------- Feature Card Style ---------- */
@@ -124,14 +105,11 @@ body {
   border-radius: 18px;
   border: 1px solid var(--border-color);
   backdrop-filter: blur(8px);
-  transition: all 0.25s ease;
 }
 
 .VPFeature:hover {
   background: var(--card-bg-hover);
   border-color: var(--border-hover);
-  transform: translateY(-4px);
-  box-shadow: 0 16px 32px rgba(0, 0, 0, 0.15);
 }
 
 /* ---------- Documentation Content Card ---------- */
@@ -145,16 +123,6 @@ body {
   border-radius: 18px;
   padding: 2rem;
   border: 1px solid var(--border-color);
-}
-
-/* ---------- Link Highlight ---------- */
-
-.vp-doc a {
-  color: var(--osu-pink);
-}
-
-.vp-doc a:hover {
-  text-decoration: underline;
 }
 
 /* ---------- Custom Scrollbar ---------- */

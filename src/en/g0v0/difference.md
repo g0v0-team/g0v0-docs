@@ -33,12 +33,12 @@ needs to change for server communication and how.
 
 ## Custom API server <Badge type="standard" text="g0v0! Standard" />
 
-- Players can specify a "Custom API server URL" in **Settings > Online > Content
-  downloads** to connect to third-party servers.
+- Players can specify a "Custom API server URL" in **Settings > Online** to
+  connect to third-party servers.
 - A single custom URL replaces both the API and Website endpoints and derives
   every realtime endpoint: `/signalr/spectator`, `/signalr/multiplayer`,
   `/signalr/metadata`, and `/beatmap-submission`, matching the g0v0-server
-  deployment layout one to one (upstream hard-codes these to upstream servers).
+  deployment layout one to one.
 - The settings UI validates the URL (invalid input gets a notice) and shows a
   restart-required notice; a missing protocol scheme gets `https://` prepended.
 - Online resources (skins, preview tracks, etc.) go through a trusted-domain
@@ -81,7 +81,9 @@ building the endpoint configuration; changes apply after a restart.
 
 :::
 
-## Special rulesets (Relax / Autopilot) <Badge type="standard" text="g0v0! Standard" />
+## Ruleset Support <Badge type="standard" text="g0v0! Standard" />
+
+### Special rulesets (Relax / Autopilot)
 
 - First-class support for **Relax (RX)** and **Autopilot (AP)** as special game
   modes.
@@ -92,8 +94,7 @@ building the endpoint configuration; changes apply after a restart.
   and statistics are handled under the identity of the corresponding special
   ruleset.
 - Dedicated difficulty and performance (PP) calculators for the Relax mode,
-  including a standalone `RelaxAimEvaluator`, `RelaxRhythmEvaluator`, and the
-  Relax difficulty skill.
+  including standalone evaluators and the Relax difficulty skill.
 - The ruleset selectors in the profile and overlay display special rulesets with
   a popover menu, and user statistics are fetched per special ruleset.
 
@@ -120,7 +121,7 @@ the standard upstream API v2 endpoints — no private route is required.
 
 :::
 
-## Ruleset hash validation <Badge type="standard" text="g0v0! Standard" />
+### Ruleset hash validation
 
 - On startup, the client computes MD5 hashes of the assembly files of every
   ruleset beyond the official four, cached by short name.
@@ -171,6 +172,53 @@ client has loaded. There are two reporting points.
    if (!string.IsNullOrEmpty(rulesetHash))
        req.AddParameter("ruleset_hash", rulesetHash);
    ```
+
+:::
+
+### Custom ruleset management <Badge type="g0v0" text="v2026.1012.0-g0v0" />
+
+- The server can register custom rulesets and their versions through the g0v0!
+  API; the client uses this to list, validate, and download updates.
+- Endpoints (on the `/private` route):
+  - `GET private/gamemodes`: the list of game modes the server provides (`id`,
+    `name`, `readable`, `is_official`, `is_custom_ruleset`), declaring whether
+    Relax / Autopilot are supported (`enable_rx` / `enable_ap`);
+  - `GET private/gamemodes/versions`: version info per custom ruleset
+    (`latest_version`, `versions`: a mapping of version to assembly MD5, and
+    `download_url`). Official modes ship with the client and never appear here.
+- In **Settings > Rulesets > Online rulesets**, the client compares the local
+  installation (sharing the MD5s of "Ruleset hash validation") with the server
+  and shows a state per ruleset: built-in, not installed, version unknown,
+  unsupported, up to date, update available. A local hash the server does not
+  know is a hard failure (the server rejects scores set on it).
+- Updates are downloaded from the server-provided `download_url` (after a
+  confirmation dialog) and take effect on the next launch.
+
+::: details Developer reference
+
+Key idea: private endpoints inherit `PrivateAPIRequest` (the `/private` route);
+match the server's version→MD5 mapping against local assembly hashes to resolve
+the local version.
+
+1. Two private endpoints for the list and versions (g0v0!:
+   `osu.Game/Online/API/Requests/Private/SupportedRulesetsRequest.cs`,
+   `SupportedRulesetVersionsRequest.cs`):
+
+   ```csharp
+   public class SupportedRulesetsRequest : PrivateAPIRequest<SupportedRulesetsResponse>
+   {
+       protected override string Target => @"gamemodes";
+   }
+   ```
+
+2. Resolve the local version by comparing the local ruleset assembly MD5 (see
+   "Ruleset hash validation") against the `versions` mapping entry by entry,
+   then compare with `latest_version` for the up-to-date / update-available
+   state (g0v0!: `resolveState()` in
+   `osu.Game/Overlays/Settings/Sections/RulesetGeneric/OnlineRulesetRow.cs`).
+3. Download straight from `download_url` (a plain file download, installed into
+   ruleset storage, taking effect on next launch; g0v0!:
+   `OnlineRulesetRow.startDownload()`).
 
 :::
 
@@ -243,110 +291,47 @@ to the upstream API itself follow the upstream style and just add endpoints.
 
 :::
 
-## Custom ruleset management <Badge type="standard" text="g0v0! Standard" /> <Badge type="g0v0" text="v2026.1012.0-g0v0" />
+## Updates and distribution
 
-- The server can register custom rulesets and their versions through the g0v0!
-  API; the client uses this to list, validate, and download updates.
-- Endpoints (on the `/private` route):
-  - `GET private/gamemodes`: the list of game modes the server provides (`id`,
-    `name`, `readable`, `is_official`, `is_custom_ruleset`), declaring whether
-    Relax / Autopilot are supported (`enable_rx` / `enable_ap`);
-  - `GET private/gamemodes/versions`: version info per custom ruleset
-    (`latest_version`, `versions`: a mapping of version to assembly MD5, and
-    `download_url`). Official modes ship with the client and never appear here.
-- In **Settings > Rulesets > Online rulesets**, the client compares the local
-  installation (sharing the MD5s of "Ruleset hash validation") with the server
-  and shows a state per ruleset: built-in, not installed, version unknown,
-  unsupported, up to date, update available. A local hash the server does not
-  know is a hard failure (the server rejects scores set on it).
-- Updates are downloaded from the server-provided `download_url` (after a
-  confirmation dialog) and take effect on the next launch.
-
-::: details Developer reference
-
-Key idea: private endpoints inherit `PrivateAPIRequest` (the `/private` route);
-match the server's version→MD5 mapping against local assembly hashes to resolve
-the local version.
-
-1. Two private endpoints for the list and versions (g0v0!:
-   `osu.Game/Online/API/Requests/Private/SupportedRulesetsRequest.cs`,
-   `SupportedRulesetVersionsRequest.cs`):
-
-   ```csharp
-   public class SupportedRulesetsRequest : PrivateAPIRequest<SupportedRulesetsResponse>
-   {
-       protected override string Target => @"gamemodes";
-   }
-   ```
-
-2. Resolve the local version by comparing the local ruleset assembly MD5 (see
-   "Ruleset hash validation") against the `versions` mapping entry by entry,
-   then compare with `latest_version` for the up-to-date / update-available
-   state (g0v0!: `resolveState()` in
-   `osu.Game/Overlays/Settings/Sections/RulesetGeneric/OnlineRulesetRow.cs`).
-3. Download straight from `download_url` (a plain file download, installed into
-   ruleset storage, taking effect on next launch; g0v0!:
-   `OnlineRulesetRow.startDownload()`).
-
-:::
-
-## Server info notification
-
-- About 2 seconds after startup, a notification is displayed showing the
-  currently connected server (the official endpoints show "official server", an
-  uncustomised setup shows "connected to the default server", anything else
-  shows the hostname). It is purely local and issues no extra requests.
-
-## Issue reporting
-
-- The "Report an issue" button opens a confirmation dialog before redirecting to
-  the GooGuTeam GitHub Issues page.
-- The settings quick actions also offer a "Report an issue" entry that opens the
-  [g0v0-team/g0v0](https://github.com/g0v0-team/g0v0/issues) issue tracker.
-
-## Update source
+### Update streams <Badge type="robin" text="v2026.1012.1-robin" />
 
 - Update streams are **g0v0** (stable) and **robin** (unstable); selecting robin
   checks pre-releases (the desktop client picks the stream automatically from
   the installer version on first run).
-  <Badge type="robin" text="v2026.1012.1-robin" />
-- Both desktop (Velopack) and mobile update checks point to the
-  **g0v0-team/g0v0** GitHub releases.
 - iOS builds are published directly on the release page, and the update
   notification opens the corresponding release page (no more TestFlight link).
+
+### Automatic updates
+
 - A new **Disable automatic updates** option is available in the update
   settings.
 
-## Error reporting
+## Game Framework
 
-- Client-side crash reports are sent to a GooGuTeam-hosted Glitchtip instance
-  (only when connected to the official server) instead of the upstream Sentry
-  endpoint.
+### WASAPI audio <Badge type="g0v0" text="v2026.1012.0-g0v0" />
 
-## Medal system
+The client force-enables WASAPI audio output. The **Settings > Audio > Devices**
+block gains a WASAPI group:
 
-- A new medal awarder framework (`MedalAwarderContainer`) with several built-in
-  awarders: Courier Catapult, Cyclone, g0v0! First Anniversary, Hamster Wheel,
-  and Hotshot.
-- Images for medals prefixed with `g0v0_` are loaded from `lazer-data.g0v0.top`.
+- **Exclusive audio mode**: bypasses the system audio mixer for the lowest
+  possible latency; other applications cannot play audio simultaneously;
+- **Buffer size (s)**: audio buffer length; set to `0` to use the lowest
+  supported buffer size — increase it if audio stutters or drops out;
+- **Period (s)**: polling interval for audio updates; set to `0` to request
+  the minimum supported device period — increase it if playback is unstable;
+- **Auto switch to shared audio in background**: automatically leaves
+  exclusive mode and switches to shared mode when the game loses focus;
+- a **Restart audio engine** button applies the changes immediately.
 
-## WASAPI audio <Badge type="g0v0" text="v2026.1012.0-g0v0" />
+### Performance and startup
 
-- The client force-enables WASAPI audio output (replacing the previous
-  "experimental WASAPI" flag).
-- The **Settings > Audio > Devices** block gains a WASAPI group (shown while
-  WASAPI is enabled):
-  - **Exclusive audio mode**: bypasses the system audio mixer for the lowest
-    possible latency; other applications cannot play audio simultaneously;
-  - **Buffer size (s)**: audio buffer length; set to `0` to use the lowest
-    supported buffer size — increase it if audio stutters or drops out;
-  - **Period (s)**: polling interval for audio updates; set to `0` to request
-    the minimum supported device period — increase it if playback is unstable;
-  - **Auto switch to shared audio in background**: automatically leaves
-    exclusive mode and switches to shared mode when the game loses focus;
-  - a **Restart audio engine** button applies the changes immediately.
+- A performance notice appears on battery power or when processor acceleration
+  is limited. <Badge type="g0v0" text="v2026.1111.1-g0v0" />
+- The game starts in fullscreen by default (for performance and predictability).
 
-## Score V1 / Score V2 scoring <Badge type="g0v0" text="v2026.1012.0-g0v0" />
+## Gameplay
+
+### Score V1 / Score V2 scoring <Badge type="g0v0" text="v2026.1012.0-g0v0" />
 
 - The standard ruleset gains two new conversion mods, **Score V1 (SV1)** and
   **Score V2 (SV2)** (mutually exclusive), usable in solo play and in
@@ -358,7 +343,14 @@ the local version.
   behaviour, with improved spinner accuracy and classic slider input tracking.
 - The standard ruleset settings gain a "Show slider head judgements" toggle.
 
-## Results screen styles <Badge type="g0v0" text="v2026.1012.0-g0v0" /> <Badge type="g0v0" text="v2026.1205.0-g0v0" />
+### Blocked score submission <Badge type="g0v0" text="v2026.1205.0-g0v0" />
+
+- When a score cannot be submitted, gameplay loading is blocked by a popup that
+  lets you resolve the submission issue first or play locally.
+
+## User Interface
+
+### Results screen styles <Badge type="g0v0" text="v2026.1012.0-g0v0" /> <Badge type="g0v0" text="v2026.1205.0-g0v0" />
 
 - The client ships the redesigned **g0v0! V2** results screen and uses it as the
   default results style. Under **Settings > User Interface > Results screen
@@ -373,7 +365,7 @@ the local version.
 - Local scores opened from leaderboards also respect the selected results screen
   style.
 
-## Legacy interface <Badge type="g0v0" text="v2026.1012.0-g0v0" />
+### Legacy interface <Badge type="g0v0" text="v2026.1012.0-g0v0" />
 
 - The client ships legacy interface components ported from
   [Torii](https://github.com/ShikkesoraSIM/torii) (MIT licensed, pinned to a
@@ -385,61 +377,70 @@ the local version.
   toggles live in the **Song Select Appearance** subsection of the user
   interface settings (legacy song select, Inter font, etc.).
 
-## Stable-style UI and rendering <Badge type="g0v0" text="v2026.1205.0-g0v0" />
+### Stable-style UI and rendering <Badge type="g0v0" text="v2026.1205.0-g0v0" />
 
 - A stable-style UI is available for the main menu, notifications, the whole
   song select, the results screen, gameplay, and the FPS counter, switchable
   from the settings overlay.
 - Sliders and spinners can be rendered as stable does.
 
-## Recording, streaming, and video export <Badge type="g0v0" text="v2026.1205.0-g0v0" />
+### Toolbar customisation <Badge type="g0v0" text="v2026.1101.0-g0v0" />
+
+- Top toolbar icon buttons can be reordered and hidden.
+
+### Image preview and wiki <Badge type="g0v0" text="v2026.1101.0-g0v0" />
+
+- Builtin image preview overlay: supports zooming, copying the link, and saving the image.
+- The wiki overlay gains a language switcher and loads Markdown images from
+  custom endpoints.
+
+### Interface fonts <Badge type="g0v0" text="v2026.1205.0-g0v0" />
+
+- The default UI font is now Figtree; new fonts including MapleMono, KTXPYingRound and MgenPlus.
+
+### Recording and streaming <Badge type="g0v0" text="v2026.1205.0-g0v0" />
 
 - Live capture/streaming and offline video export are supported, driven by
   ffmpeg or by Media Foundation on Windows.
 - "Export as video" is available from the results screen, the leaderboard
   context menu, and the legacy song select.
 
-## Editor, screenshots, and personalisation <Badge type="g0v0" text="v2026.1205.0-g0v0" />
+## Editors and Personalisation
+
+### Hitsounding editor <Badge type="g0v0" text="v2026.1205.0-g0v0" />
 
 - The beatmap editor gains a hitsounding editor: a five-track sample timeline
   where you can add and edit sample points and their volume, select and move
   them with shortcuts, audition sounds, and browse a sample gallery.
+
+### Screenshot management <Badge type="g0v0" text="v2026.1205.0-g0v0" />
+
 - A hidden screenshot management overlay in the top bar lists all uploaded
   screenshots with hit counts, lets you copy links, and delete them.
+
+### Background editing and theme music <Badge type="g0v0" text="v2026.1205.0-g0v0" />
+
 - Hold the right mouse button on the main menu to open the background editor:
   pick a skin, a beatmap, or a seasonal background, pin one so it always shows,
   and export the current background as PNG.
 - Any beatmapset can supply the menu theme music instead of a random theme,
   optionally starting from the beatmap's preview point; the choice applies on
   the next launch.
+
+### Data import <Badge type="g0v0" text="v2026.1205.0-g0v0" />
+
 - The setup wizard can import from stable or another lazer installation.
+
+## Online Services
+
+### Server info notification
+
+- Shortly after startup, a notification is displayed showing the currently connected server.
+- Client-side crash reports are sent to a GooGuTeam-hosted Glitchtip instance
+  (only when connected to the official server) instead of the upstream Sentry
+  endpoint.
+- A new medal awarder framework (`MedalAwarderContainer`) is implemented. Client
+  exclusive achievements are judged here.
 - Online content overlays (beatmaps, changelog, news, wiki, rankings, and user
   search) show a placeholder explaining failures, offer retry, and let you copy
-  details for a report.
-- When a score cannot be submitted, gameplay loading is blocked by a popup that
-  lets you resolve the submission issue first or play locally.
-
-## Other UI improvements <Badge type="g0v0" text="v2026.1101.0-g0v0" /> <Badge type="g0v0" text="v2026.1111.1-g0v0" /> <Badge type="g0v0" text="v2026.1205.0-g0v0" />
-
-- Top toolbar icon buttons can be reordered and hidden; a new image preview
-  overlay supports zooming, copying the link, and saving the image.
-- The wiki overlay gains a language switcher and loads Markdown images from
-  custom endpoints; the changelog uses rewritten release stream templates.
-- The default UI font is now Figtree; score submission prompts are localised.
-- A performance notice appears on battery power or when processor acceleration
-  is limited.
-
-## Branding and UI
-
-- The client name, icon, and process name changed to g0v0! (`g0v0-development`
-  for dev builds), with `#5ca9e5` as the theme colour; a g0v0! disclaimer screen
-  is shown at startup.
-- New fonts including MapleMono, KTXPYingRound, and MgenPlus.
-- The game starts in fullscreen by default (for performance and predictability).
-- System compatibility messages (such as the Windows 8.1 minimum requirement)
-  and the single-instance notice use g0v0! wording.
-- A popover button component (`FooterPopoverButton`) was added to the song
-  select footer; the editor's stack leniency description text was also fixed.
-- Mentions (@) in chat match on Unicode word boundaries, correctly supporting
-  CJK and other non-ASCII usernames (in line with g0v0-server's Unicode username
-  validation).
+  details for a report. <Badge type="g0v0" text="v2026.1205.0-g0v0" />

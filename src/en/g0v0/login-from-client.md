@@ -1,18 +1,31 @@
 # Connect to the Server from the lazer Client
 
 The lazer client does not natively support connecting to a server via command
-line (`-devserver`) like stable. Therefore, to connect to your server, you need
-to use a custom lazer client modified by
-us—[g0v0!](https://github.com/g0v0-team/g0v0), or use
-[LazerAuthlibInjection](https://github.com/MingxuanGame/LazerAuthlibInjection)
-to inject the connection configuration into the client.
+line parameters like stable. Therefore, there are mainly two methods to connect
+to g0v0! server or other supported servers, as described below.
 
-## Using g0v0
+:::danger Danger
 
-This method is recommended for all users who can run the original lazer on their
-platform.
+Regardless of the method being used, **DO NOT** attempt to connect to the
+upstream server!
+
+This could cause your account to be restricted!
+
+:::
+
+## Using g0v0!
+
+The most stable method, as well as various customized features and optimizations.
+Recommended for all platforms supported by the original lazer client.
 
 ### Steps
+
+:::tip 提示
+
+g0v0! connects to our server by default out of the box. g0v0! users can skip
+those steps.
+
+:::
 
 1. **Download g0v0!**
 
@@ -32,25 +45,25 @@ platform.
    After entering the URL, exit and restart the client for the changes to take
    effect.
 
-## Using LazerAuthlibInjection
+## Using `LazerAuthlibInjection`
 
 [LazerAuthlibInjection](https://github.com/MingxuanGame/LazerAuthlibInjection)
 is a ruleset that adds custom server support to the official lazer client.
 
 :::danger Danger
 
-**This will result in your upstream account being banned!**
+Again, **this will result in your upstream account being banned!**
 
-The upstream team has explicitly stated that using LazerAuthlibInjection and
-similar injection rulesets to connect to official servers will result in account
-bans ([see this issue](https://github.com/Cai1Hsu/osu-plugins/issues/93)).
+The upstream team has explicitly stated that using injection rulesets to connect
+to official servers will result in account bans ([see this issue](https://github.com/Cai1Hsu/osu-plugins/issues/93)).
 
 Only use this tool on **private development servers**, and ensure you have
 logged out of or disconnected from the official servers before using it.
 
-This project is not affiliated with or endorsed by the upstream team. **Use at
-your own risk.** **Do not report any issues regarding this ruleset to the
-upstream team.**
+This project is not affiliated with or endorsed by upstream.
+**Use at your own risk.**
+
+**Do not report any issues regarding this ruleset to upstream.**
 
 :::
 
@@ -62,7 +75,7 @@ upstream team.**
 
 ### Installation Steps
 
-1. **Open the upstream Data Directory**
+1. **Open the Data Directory**
 
    Open the lazer data directory from the settings panel.
 
@@ -71,20 +84,13 @@ upstream team.**
    - Linux: `~/.local/share/osu`
    - macOS: `~/Library/Application Support/osu`
 
-2. **Install EnhancedAuth**
+2. **Install this Ruleset**
 
    Download the latest version from the
    [Releases page](https://github.com/MingxuanGame/LazerAuthlibInjection/releases/latest),
    and copy `osu.Game.Rulesets.EnhancedAuth.dll` to the `rulesets` directory.
 
-::: tip Tip
-
-Migrating from the old version If you previously used
-`osu.Game.Rulesets.AuthlibInjection.dll`, please delete that file first.
-
-:::
-
-1. **Configure LazerAuthlibInjection**
+3. **Configure LazerAuthlibInjection**
 
    In the settings panel, click `Rulesets`, then configure:
    - `API Url`: Your custom server API URL (e.g., `https://lazer-api.g0v0.top`)
@@ -95,7 +101,7 @@ Migrating from the old version If you previously used
 
    ![authlib-injection-settings](../../images/lazer-authlib-injection-connect-to-server-en.jpg)
 
-2. **Restart the Client**
+4. **Restart the Client**
 
    Restart lazer for the configuration to take effect.
 

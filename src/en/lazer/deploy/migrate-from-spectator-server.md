@@ -1,35 +1,26 @@
-# Migrating from spectator-server
+# Migrating from Spectator Server
 
-Since 2026/10/10, g0v0 has officially enabled the Realtime server of the V2
-series as its real-time game server, and the old spectator-server is no longer
-used.
+Since 2026/10/10, g0v0 has officially enabled 
+[`g0v0.Server.Realtime`](https://github.com/g0v0-team/g0v0.Server.Realtime) as
+its real-time game server. The old Spectator server is no longer used, and g0v0!
+won't make any update around it either.
 
-Besides implementing everything the old spectator-server did, V2 Realtime also
+Besides implementing everything the old Spectator server did, V2 Realtime also
 implements the notification server and the chat API that used to be part of the
-Python server. Its performance is significantly better than the old
-spectator-server and Python notification server.
+Python server, with its performance significantly better than the former implementation.
 
-## If you still need to use spectator-server
+## If you still need to use Spectator server
 
-:::warning Note
+Just add this line below to the `.env` file to keep using the spectator server.
+No further changes to existing services are needed.
 
-spectator-server has been deprecated and will no longer receive updates. We
-recommend migrating to V2 Realtime as soon as possible.
-
-:::
-
-If you still need to use the old spectator-server, you can keep your existing
-configuration and services. You only need to add
-
-```env
+```dotenv
 ENABLE_V2_IPC=false
 ```
 
-to your `.env` to keep using V1.
-
 If you deployed from the g0v0-server GitHub repository source code, you also
 need to roll the related Docker Compose files and the NGINX file back to commit
-[1daecd8](https://github.com/g0v0-team/g0v0-server/commit/1daecd8a46eec8682e9861bb146ad4672205e795)
+[1daecd8](https://github.com/g0v0-team/g0v0-server/commit/1daecd8a46eec8682e9861bb146ad4672205e795).
 
 ```bash
 # Roll back NGINX
@@ -40,14 +31,14 @@ git checkout 1daecd8 -- docker-compose.yml  # normal
 git checkout 1daecd8 -- docker-compose-osurx.yml  # RX
 ```
 
-## Modifying docker-compose.yml
+## Modifying `docker-compose.yml`
 
-Replace the spectator-server service in your original `docker-compose.yml` with
-the following Realtime configuration:
+Replace the Spectator server service configuration in `docker-compose.yml` with
+the following:
 
 ```yml
 realtime:
-  image: ghcr.io/googuteam/g0v0.server.realtime:main
+  image: ghcr.io/g0v0-team/g0v0.server.realtime:main
   environment:
     - ASPNETCORE_URLS=http://0.0.0.0:8080
   env_file:
@@ -73,8 +64,8 @@ The V2 series uses a brand-new configuration format. All configuration is stored
 as JSON, split across several files. The v1 `.env` has to be migrated into the
 corresponding JSON files under the `v2-config` directory.
 
-We provide an [online converter](config-converter.md) that helps you convert the
-v1 `.env` file into the v2 JSON configuration files. You can also refer to the
+You can use the [online converter](config-converter.md) to convert the v1 
+configuration items into the v2 shapes. You can also refer to the
 [configuration documentation](https://github.com/g0v0-team/g0v0.Server.Realtime#configure-the-realtime-server)
 to migrate manually.
 

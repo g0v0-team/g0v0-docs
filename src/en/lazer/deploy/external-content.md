@@ -1,30 +1,29 @@
 ---
 ---
 
-# Wiki, Changelog, and News
+# External Content Services
 
-g0v0 implements the three groups of osu! endpoints — wiki, changelog and news —
-so that the **Wiki**, **Changelog** and **News** overlays of the client show
-custom content.
+To enrich the game client experience, g0v0! implements the **Wiki**, **Changelog**
+and **News** endpoints, which are also upstream compatible.
 
 Given that these three kinds of content are large in volume and should be
-maintained separately, g0v0 reads them from specified external repositories and
-returns them following the osu! API spec, while providing simple caching.
+maintained separately, g0v0! reads them from specified external repositories and
+returns them following API spec, while providing simple caching.
 
-| Feature        | Endpoint                                                                    | Where the client shows it | Content source                                   |
-| -------------- | --------------------------------------------------------------------------- | ------------------------- | ------------------------------------------------ |
-| Wiki           | `GET /api/v2/wiki/{locale}/{path}`                                          | Wiki overlay              | `WIKI_REPOSITORY` (default `ppy/osu-wiki`)       |
-| Wiki images    | `GET /wiki/images/{path}`                                                   | Wiki / news banners       | `WIKI_CONTENT_ROOT` of the same repository       |
-| Changelog      | `GET /api/v2/changelog`, `/api/v2/changelog/{stream}/{build}`, `/{version}` | Changelog overlay         | `CHANGELOG_CONTENT_ROOT` of `CONTENT_REPOSITORY` |
-| News           | `GET /api/v2/news`, `/api/v2/news/{news}`                                   | News overlay              | `NEWS_CONTENT_ROOT` of `CONTENT_REPOSITORY`      |
-| Content images | `GET /content/images/{path}`                                                | Changelog / news          | `assets/` of `CONTENT_REPOSITORY`                |
-| Image wrapper  | `GET /media-url?url=...`                                                    | Every Markdown            | —                                                |
+| Feature        | Endpoint                                                                    | Content source                                   |
+| -------------- | --------------------------------------------------------------------------- | ------------------------------------------------ |
+| Wiki           | `GET /api/v2/wiki/{locale}/{path}`                                          | `WIKI_REPOSITORY`        |
+| Wiki images    | `GET /wiki/images/{path}`                                                   | `WIKI_CONTENT_ROOT` of the same repository       |
+| Changelog      | `GET /api/v2/changelog`, `/api/v2/changelog/{stream}/{build}`, `/{version}` | `CHANGELOG_CONTENT_ROOT` of `CONTENT_REPOSITORY` |
+| News           | `GET /api/v2/news`, `/api/v2/news/{news}`                                   | `NEWS_CONTENT_ROOT` of `CONTENT_REPOSITORY`      |
+| Content images | `GET /content/images/{path}`                                                | `assets/` of `CONTENT_REPOSITORY`                |
+| Image wrapper  | `GET /media-url?url=...`                                                    | —                                                |
 
 ## Features
 
 The three content serving paths share the same reading and caching mechanism:
 
-- **A single format only.** g0v0 always returns Markdown; the HTML format fields
+- **A single format only.** g0v0! always returns Markdown; the HTML format fields
   of a response are left empty, and the client should handle them as needed.
 - **GitHub compatible.** Text is read from
   `*_RAW_BASE_URL/{owner}/{repo}/{branch}/{path}` and directories are listed
@@ -37,31 +36,31 @@ The three content serving paths share the same reading and caching mechanism:
 
 ## Wiki
 
-### Article layout
-
 The wiki uses the layout of osu-wiki — one file per language, per page:
 
 ```text
 {WIKI_CONTENT_ROOT}/{path}/{locale}.md
 ```
 
-With the defaults `WIKI_REPOSITORY=ppy/osu-wiki`, `WIKI_BRANCH=master` and
-`WIKI_CONTENT_ROOT=wiki`.
+By default, g0v0! directly provides content from [`ppy/osu-wiki`](https://github.com/ppy/osu-wiki).
 
 ### Paths and redirects
 
-`{path}` accepts whatever the client can produce — `Gameplay/Accuracy`,
-`/wiki/Gameplay/Accuracy`, `Accuracy.md`.
+`{path}` accepts all kinds of typical reference formats used by client, for example:
 
-When a page does not exist, g0v0 also consults the `redirect.yaml` of the
-repository and serves the page after redirection (at the server level).
+- `Gameplay/Accuracy`
+- `/wiki/Gameplay/Accuracy`
+- `Accuracy.md`
+
+g0v0! also consults the `redirect.yaml` of the repository, and serves the page
+after redirection when necessary.
 
 ### Page metadata
 
 | Field               | Source                                                                                          |
 | ------------------- | ----------------------------------------------------------------------------------------------- |
 | `title`             | The `title` of the front matter → the first level-1 heading (link text) → derived from the path |
-| `layout`            | The `layout` of the front matter; (`main_page` uses the main page layout)                       |
+| `layout`            | The `layout` of the front matter                     |
 | `tags`              | The `tags` of the front matter (inline list or single string)                                   |
 | `subtitle`          | Title of the parent page; empty when the parent is not an article                               |
 | `markdown`          | Passed through as written                                                                       |
@@ -104,7 +103,7 @@ follows the `osu-wiki` structure.
 
 ## Changelog
 
-### Directory layout
+All changelogs are stored in JSON format, with multiple layers:
 
 ```text
 {CHANGELOG_CONTENT_ROOT}/
@@ -118,6 +117,18 @@ follows the `osu-wiki` structure.
 
 The directory is the stream name (`changelog/g0v0/` is served at
 `/api/v2/changelog/g0v0/...`) and the file name is the version of the build.
+
+:::tip JSON Structure
+
+The JSON Schema files at [`g0v0-news`](https://github.com/g0v0-team/g0v0-news)
+provide details about those files' structure:
+
+- Update stream definition: [`streams.schema.json`](https://github.com/g0v0-team/g0v0-news/blob/main/changelog/streams.schema.json)
+- Release build: [`build.schema.json`](https://github.com/g0v0-team/g0v0-news/blob/main/changelog/build.schema.json)
+
+:::
+
+### Build File
 
 A build file:
 
@@ -147,10 +158,15 @@ A build file:
 | `users`           | no       | Users on this build, `0` by default.                                                                                   |
 | `youtube_id`      | no       | Video shown above the changelog, as the bare identifier                                                                |
 
-An entry requires `type`, which is one of `add`, `fix` or `misc`, and at least
-one of `title` and `message`. `category` defaults to `Miscellaneous`; `url`,
-`repository`, `github_url`, `github_pull_request_id`, `major`, `created_at` and
-`github_user` are also accepted.
+Rules for fields in a build file:
+
+- `type` must be one of `add`, `fix` or `misc`;
+- Must fill in either `title` or `message`;
+- `category` is used for client grouping and is optional. By default, it is `Miscellaneous`;
+- `url` is a URL relevant to the change. For GitHub PRs, `github_url` can be used;
+- For major or featured changes, set `major: true` to let the client highlight it;
+- `github_user` describes author information. GitHub or g0v0! user data is both allowed,
+   but the field itself must exist.
 
 ### Streams
 
@@ -170,8 +186,7 @@ level or under a `streams` key:
   digits and dashes. `id` defaults to the position in the list, `display_name`
   to `name`.
 - Featured streams are listed first.
-- **`user_count` is not allowed here.** (g0v0 computes the active users of each
-  stream in real time.)
+- **`user_count` is not allowed here**, as it is calculated by g0v0! automatically.
 - A directory nobody describes still shows up, under the directory name.
 - A stream with no builds **does not appear**.
 
@@ -183,10 +198,7 @@ level or under a `streams` key:
 | `GET /api/v2/changelog/{version}`        | By version; a stream name is also accepted and resolves to its newest build |
 | `GET /api/v2/changelog/{version}?key=id` | By build identifier                                                         |
 
-Both `{build}` and `{version}` accept the version with or without its suffix:
-when the exact match fails, the lookup is retried against `display_version` (the
-version without the `-suffix` and non-numeric characters), so a `2026.1009.0`
-link copied out of the client does not 404.
+Both `{build}` and `{version}` accept the version with or without its suffix.
 
 ### What a response says
 
@@ -199,8 +211,6 @@ link copied out of the client does not 404.
   (within the same stream); builds listed inside a page do not.
 - `streams[]` of a listing carries `user_count` and `latest_build`; the
   `update_stream` nested in a build carries the four identifying fields only.
-- `users` and `user_count` are **what the files declare**: the server does not
-  track which build a client actually runs.
 
 ## News
 
@@ -230,7 +240,7 @@ The opening paragraph becomes the preview in the listing.
 | `date`    | yes      | Publication time. Orders the listing, and the post goes public at this moment |
 | `updated` | no       | Defaults to `date`                                                            |
 | `id`      | no       | Numeric identifier, derived to the second from `date` when absent             |
-| `series`  | no       | Free text for now (not checked against a list); omitted by default            |
+| `series`  | no       | Omitted by default           |
 
 The **first image** of the body becomes the listing banner:
 

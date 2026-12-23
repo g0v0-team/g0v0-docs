@@ -53,8 +53,8 @@ export default defineConfig({
                   link: '/en/lazer/deploy/customize-server',
                 },
                 {
-                  text: 'Wiki, Changelog, and News',
-                  link: '/en/lazer/deploy/content-and-wiki',
+                  text: 'External Content Services',
+                  link: '/en/lazer/deploy/external-content',
                 },
                 { text: 'Manage Plugins', link: '/en/lazer/deploy/manage-plugins' },
                 {
@@ -62,7 +62,7 @@ export default defineConfig({
                   link: '/en/lazer/deploy/frontend',
                 },
                 {
-                  text: 'Migrating from spectator-server',
+                  text: 'Migrating from Spectator Server',
                   link: '/en/lazer/deploy/migrate-from-spectator-server',
                 },
               ],
@@ -75,7 +75,7 @@ export default defineConfig({
                   link: '/en/lazer/maintenance/add-daily-challenge',
                 },
                 {
-                  text: 'Recalculate',
+                  text: 'Data Recalculation',
                   link: '/en/lazer/maintenance/recalculate',
                 },
               ],
@@ -197,8 +197,8 @@ export default defineConfig({
                   link: '/lazer/deploy/customize-server',
                 },
                 {
-                  text: 'Wiki、更新日志与新闻',
-                  link: '/lazer/deploy/content-and-wiki',
+                  text: '外部内容服务',
+                  link: '/lazer/deploy/external-content',
                 },
                 { text: '管理插件', link: '/lazer/deploy/manage-plugins' },
                 {
@@ -206,7 +206,7 @@ export default defineConfig({
                   link: '/lazer/deploy/frontend',
                 },
                 {
-                  text: '从 spectator-server 迁移',
+                  text: '从 Spectator server 迁移',
                   link: '/lazer/deploy/migrate-from-spectator-server',
                 },
               ],
@@ -219,7 +219,7 @@ export default defineConfig({
                   link: '/lazer/maintenance/add-daily-challenge',
                 },
                 {
-                  text: '重新计算',
+                  text: '数据重算',
                   link: '/lazer/maintenance/recalculate',
                 },
               ],

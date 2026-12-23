@@ -3,7 +3,7 @@
 
 # 部署前端
 
-g0v0 的前端网站可以独立于后端部署。部署任意前端前，请先确认 g0v0 后端已经可以正常从公网访问。
+g0v0 的前端网站可以独立于后端部署。在此之前，请先确认 g0v0 后端已经可以正常从公网访问。
 
 ## 通用要求
 
@@ -11,7 +11,7 @@ g0v0 的前端网站可以独立于后端部署。部署任意前端前，请先
 
 ### 服务器配置
 
-部署前端前，建议至少确认以下配置：
+部署前端前，需要确认 `.env` 中的以下配置：
 
 - `SERVER_URL`：后端 API 对外访问地址。
 - `FRONTEND_URL`：前端站点地址。
@@ -22,11 +22,14 @@ g0v0 的前端网站可以独立于后端部署。部署任意前端前，请先
   `TURNSTILE_SECRET_KEY`：如果前端启用了 Cloudflare
   Turnstile，需要在后端一并配置。
 
-关于这些配置的详细说明，请参考[配置](../reference/configurations.md)。如果你已经迁移到 v2 配置，对应项位于
-`general.json` 的
-`FrontendUrl`、`CORSAllowUrls`、`OsuWebClientId`、`OsuWebClientSecret`，以及
-`verification.json` 的 `EnableTurnstileVerification`、`TurnstileSecretKey`，详见
-[v2 配置](../reference/v2-configurations.md)。
+关于这些配置的详细说明，请参考[配置](../reference/configurations.md)。
+
+:::warning 注意
+
+如果你使用的是 v2 配置，这些设置项已迁移到 `general.json`
+文件中。详见 [v2 配置](../reference/v2-configurations.md)。
+
+:::
 
 如果你使用的是 AWS S3 或 Cloudflare
 R2 存储，并且让前端直接访问头像、封面等静态资源，还需要在对象存储的 CORS 配置中允许前端域名。
@@ -40,11 +43,12 @@ R2 存储，并且让前端直接访问头像、封面等静态资源，还需�
 - 验证服务配置，例如 Turnstile Site Key
 - 站点标题、图标、统计脚本等品牌信息
 
-此外，如果你的前端仍使用客户端单页路由且部署平台不会自动处理路由回退，还需要额外配置 SPA 回退规则。使用下文介绍的 gusou-lazer-web（Next.js）时不需要单独配置 SPA 回退。
+此外，如果你的前端仍使用客户端单页路由且部署平台不会自动处理路由回退，还需要额外配置
+SPA 回退规则。
 
 ### 前端署名要求
 
-只要你使用 g0v0-server 作为后端并部署前端，就应在前端页面中保留清晰可见的署名，例如页脚、关于页或源码仓库说明中至少包含：
+只要你使用 `g0v0-server` 作为后端并部署前端，就应在前端页面中保留清晰可见的署名，例如页脚、关于页或源码仓库说明中至少包含：
 
 ```text
 g0v0-team/g0v0-server - https://github.com/g0v0-team/g0v0-server
@@ -52,49 +56,45 @@ g0v0-team/g0v0-server - https://github.com/g0v0-team/g0v0-server
 
 建议同时在前端仓库 README 或站点页脚中注明后端项目和开发者来源。
 
-## [gusou-lazer-web](https://github.com/g0v0-team/gusou-lazer-web)
+## 复用 g0v0! 前端
 
-gusou-lazer-web 是面向 g0v0 server 的 **Next.js** Web 客户端。公开页面由 App
-Router 按请求进行服务端渲染，并通过 `/en` 与 `/zh`
-提供独立的可索引语言版本；部分复杂交互页面仍通过 React
-Router 兼容层承载。它需要 Node.js 运行时，**不再是可以直接放到任意静态托管上的 Vite 静态站点**。
-
-适合部署到 Vercel 等支持 Node.js/Next.js 的平台，也可以自行使用 Node.js 运行
-`pnpm start` 并以 NGINX 等反向代理对外提供服务。
+`gusou-lazer-web` 是面向 g0v0! server 的 **Next.js** Web 客户端，使用 React Router
+实现大多数路由与渲染，并支持了 g0v0! 后端的绝大多数功能。它适合部署到
+[Vercel](https://vercel.com) 等支持 Node.js 的平台，也可以自行使用 Node.js
+运行实例，并以 NGINX 等反向代理对外提供服务。
 
 :::warning 注意
 
-部署 gusou-lazer-web 时，不要只修改前端环境变量。如果你更改了域名、CORS、Web
+部署 `gusou-lazer-web` 时，不要只修改前端环境变量。如果你更改了域名、CORS、Web
 OAuth Client 或 Turnstile，后端配置也要同步修改。
 
 :::
 
-### 修改前端配置
+### 前端配置
 
-gusou-lazer-web 的网页登录与令牌刷新依赖 OAuth。必须修改后端的
-`OSU_WEB_CLIENT_ID`
+:::tip 提示
+
+推荐将
+[`g0v0-team/gusou-lazer-web`](https://github.com/g0v0-team/gusou-lazer-web)
+fork 到你自己的 GitHub 账号，在 fork 中修改代码和配置。
+
+:::
+
+`gusou-lazer-web` 的网页登录与令牌刷新依赖 OAuth。必须修改后端的 `OSU_WEB_CLIENT_ID`
 和 `OSU_WEB_CLIENT_SECRET`。
 
 :::tip 提示
 
-`OSU_WEB_CLIENT_ID` 可以保持默认值 `6`，也可以改成
-**10 以内的整数**，以避免和用户自行新建的 OAuth 客户端冲突。g0v0 中用户新建的 OAuth 客户端 ID 从
-`10` 开始分配。
+`OSU_WEB_CLIENT_ID` 可以保持默认值 `6`，也可以改成 **10 以内的整数**，以避免和用户自行新建的
+OAuth 客户端冲突。g0v0! 中用户新建的 OAuth 客户端 ID 从 `10` 开始分配。
 
 :::
 
-可以使用下面的方式生成一个新的 `OSU_WEB_CLIENT_SECRET`：
+可以使用下面的方式生成一个新的 `OSU_WEB_CLIENT_SECRET`。注意前后端的该配置应保持一致：
 
 ```sh
 openssl rand -hex 40
 ```
-
-`OSU_WEB_CLIENT_SECRET`
-需要替换为上面生成的新密钥。修改后，前端和后端必须保持一致。
-
-先将
-[`g0v0-team/gusou-lazer-web`](https://github.com/g0v0-team/gusou-lazer-web)
-fork 到你自己的 GitHub 账号，在你自己的 fork 中修改代码和配置。
 
 在 `.env`（或 `.env.local`）中，至少需要确认以下内容：
 
@@ -106,11 +106,11 @@ NEXT_PUBLIC_TURNSTILE_SITE_KEY=your_turnstile_site_key
 
 - `NEXT_PUBLIC_API_BASE_URL`：后端 API 基地址；未设置时回退到
   `https://lazer-api.g0v0.top`。
-- `NEXT_PUBLIC_SITE_URL`：站点公开访问地址，用于 canonical、hreflang、Open
-  Graph、robots 和 sitemap 的绝对 URL。
+- `NEXT_PUBLIC_SITE_URL`：站点公开访问地址，用于 SEO、Sitemap 生成等各种用途。
 - `NEXT_PUBLIC_TURNSTILE_SITE_KEY`：Cloudflare
   Turnstile 站点 key；启用 Turnstile 时需与后端的 `TURNSTILE_SECRET_KEY` 配套。
-- `BEATMAPSETS_SSR_ACCESS_TOKEN`（可选，仅服务端）：供服务端预取谱面集搜索结果时使用的访问令牌，**不要**以
+- `BEATMAPSETS_SSR_ACCESS_TOKEN`（可选，仅服务端）：供服务端预取谱面集搜索结果时使用的访问令牌，
+  **不要**以
   `NEXT_PUBLIC_`
   开头，以免进入浏览器包。未设置时会尝试匿名请求，遇到 401 时回退为匿名结果。
 
@@ -119,7 +119,7 @@ NEXT_PUBLIC_TURNSTILE_SITE_KEY=your_turnstile_site_key
 除环境变量外，以下文件也可能需要按你的环境修改：
 
 | 文件                      | 说明                                                                                                                                                          |
-| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+|---------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | `src/utils/api/config.ts` | 包含 `web_client_id` / `web_client_secret`（以及 `osu_client_id` / `osu_client_secret`）；修改后端的 `OSU_WEB_CLIENT_*` 或游戏 OAuth 客户端凭据时需同步修改。 |
 | `src/app/manifest.ts`     | 修改 PWA 名称、描述、主题色和图标。                                                                                                                           |
 | `public/`                 | 替换 logo、背景图、favicon 等静态资源。                                                                                                                       |
@@ -151,7 +151,8 @@ pnpm start
 5. 构建命令填写 `pnpm build`。
 6. Vercel 会自动使用 `.next` 作为输出目录，并处理 SSR。
 7. 在平台环境变量中添加
-   `NEXT_PUBLIC_API_BASE_URL`、`NEXT_PUBLIC_SITE_URL`、`NEXT_PUBLIC_TURNSTILE_SITE_KEY`，以及可选的
+   `NEXT_PUBLIC_API_BASE_URL`、`NEXT_PUBLIC_SITE_URL`、
+   `NEXT_PUBLIC_TURNSTILE_SITE_KEY`，以及可选的
    `BEATMAPSETS_SSR_ACCESS_TOKEN`。
 
 如果你使用 Vercel，仓库中的 `vercel.json` 可以作为默认参考；其中还包含将旧域名

@@ -329,4 +329,4 @@ download custom rulesets and place them in the `rulesets/` directory.
 The Wiki, Changelog and News overlays of the client are served from Git
 repositories, by default `ppy/osu-wiki` and `g0v0-team/g0v0-news`. To point them
 at your own repositories, and to write builds and posts, see
-[Wiki, Changelog, and News](content-and-wiki.md).
+[Wiki, Changelog, and News](external-content.md).

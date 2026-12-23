@@ -1,28 +1,27 @@
 ---
 ---
 
-# Wiki、更新日志与新闻
+# 外部内容服务
 
-g0v0 实现了 osu! 的 wiki、changelog 与 news 三组端点，让客户端的
-**Wiki**、**更新日志** 与 **新闻** 浮层显示定制内容。
+为了丰富客户端体验，g0v0! 实现了上游兼容的 **Wiki**、**更新日志**与**新闻**三组端点。
 
-考虑到这三类内容的数据量很大且应单独维护，g0v0 会从指定的外部仓库读取它们并按 osu!
-API 规范返回，同时提供简单的缓存服务。
+考虑到这三类内容的数据量很大且应单独维护，g0v0 会从指定的外部仓库读取它们并按 API
+规范返回，同时提供简单的缓存服务。
 
-| 功能      | 端点                                                                        | 客户端位置      | 内容来源                                         |
-| --------- | --------------------------------------------------------------------------- | --------------- | ------------------------------------------------ |
-| Wiki      | `GET /api/v2/wiki/{locale}/{path}`                                          | Wiki 浮层       | `WIKI_REPOSITORY`（默认 `ppy/osu-wiki`）         |
-| Wiki 图片 | `GET /wiki/images/{path}`                                                   | Wiki / 新闻封面 | 同上仓库的 `WIKI_CONTENT_ROOT`                   |
-| 更新日志  | `GET /api/v2/changelog`、`/api/v2/changelog/{stream}/{build}`、`/{version}` | 更新日志浮层    | `CONTENT_REPOSITORY` 的 `CHANGELOG_CONTENT_ROOT` |
-| 新闻      | `GET /api/v2/news`、`/api/v2/news/{news}`                                   | 新闻浮层        | `CONTENT_REPOSITORY` 的 `NEWS_CONTENT_ROOT`      |
-| 内容图片  | `GET /content/images/{path}`                                                | 更新日志 / 新闻 | `CONTENT_REPOSITORY` 的 `assets/`                |
-| 图片包装  | `GET /media-url?url=...`                                                    | 所有 Markdown   | ——                                               |
+| 功能      | 端点                                                                        | 内容来源                                         |
+| --------- | --------------------------------------------------------------------------- | ------------------------------------------------ |
+| Wiki      | `GET /api/v2/wiki/{locale}/{path}`                                          | `WIKI_REPOSITORY`          |
+| Wiki 图片 | `GET /wiki/images/{path}`                                                   | 同上仓库的 `WIKI_CONTENT_ROOT`                   |
+| 更新日志  | `GET /api/v2/changelog`、`/api/v2/changelog/{stream}/{build}`、`/{version}` | `CONTENT_REPOSITORY` 的 `CHANGELOG_CONTENT_ROOT` |
+| 新闻      | `GET /api/v2/news`、`/api/v2/news/{news}`                                   | `CONTENT_REPOSITORY` 的 `NEWS_CONTENT_ROOT`      |
+| 内容图片  | `GET /content/images/{path}`                                                | `CONTENT_REPOSITORY` 的 `assets/`                |
+| 图片包装  | `GET /media-url?url=...`                                                    | ——                                               |
 
 ## 特性
 
 三条内容服务链路共用同一套读取与缓存机制：
 
-- **仅提供单一格式**。g0v0 始终返回 Markdown，响应中的 HTML 格式字段留空，客户端应按需自行处理。
+- **仅提供单一格式**。g0v0! 始终返回 Markdown，响应中的 HTML 格式字段留空，客户端应按需自行处理。
 - **GitHub 兼容**。文本从 `*_RAW_BASE_URL/{owner}/{repo}/{branch}/{path}`
   读取，目录列举走 `*_LISTING_BASE_URL/repos/{owner}/{repo}/contents/{path}`。
 - **后台预热**。启动时在后台预热缓存；仓库访问问题不会影响其他核心功能，以及已有的内容缓存。
@@ -30,32 +29,31 @@ API 规范返回，同时提供简单的缓存服务。
 
 ## Wiki
 
-### 文章布局
-
 Wiki 采用 osu-wiki 的仓库布局——一个页面每种语言一个文件：
 
 ```text
 {WIKI_CONTENT_ROOT}/{路径}/{语言}.md
 ```
 
-默认
-`WIKI_REPOSITORY=ppy/osu-wiki`、`WIKI_BRANCH=master`、`WIKI_CONTENT_ROOT=wiki`
+默认情况下，g0v0! 会直接提供 [`ppy/osu-wiki`](https://github.com/ppy/osu-wiki) 的内容。
 
 ### 路径与重定向
 
-`{path}`
-接受客户端能产生的各种写法：`Gameplay/Accuracy`、`/wiki/Gameplay/Accuracy`、`Accuracy.md`。
+`{路径}` 接受客户端的各种典型引用写法，例如：
 
-页面不存在时，g0v0 会同时检查仓库里的 `redirect.yaml`
-给出重定向（服务器层面）后的页面。
+- `Gameplay/Accuracy`
+- `/wiki/Gameplay/Accuracy`
+- `Accuracy.md`
+
+g0v0! 也会同时检查仓库里的 `redirect.yaml`，按需给出重定向后的页面。
 
 ### 页面元数据
 
 | 字段                | 来源                                                                       |
 | ------------------- | -------------------------------------------------------------------------- |
-| `title`             | front matter 的 `title` → 正文第一个一级标题（链接取链接文本）→ 由路径推导 |
-| `layout`            | front matter 的 `layout`； （`main_page` 采用主页布局）                    |
-| `tags`              | front matter 的 `tags`（行内列表或单个字符串）                             |
+| `title`             | 文件头注的 `title` → 正文第一个一级标题（链接取链接文本）→ 由路径推导 |
+| `layout`            | 文件头注的 `layout`                   |
+| `tags`              | 文件头注的 `tags`（行内列表或单个字符串）                             |
 | `subtitle`          | 上级页面的标题；上级不是文章时为空                                         |
 | `markdown`          | 原样返回                                                                   |
 | `available_locales` | 目录列举得到的语言列表                                                     |
@@ -94,7 +92,7 @@ WIKI_FALLBACK_LOCALE=en
 
 ## 更新日志
 
-### 目录结构
+更新日志信息以 JSON 形式分层存储：
 
 ```text
 {CHANGELOG_CONTENT_ROOT}/
@@ -108,6 +106,19 @@ WIKI_FALLBACK_LOCALE=en
 
 目录名就是通道名（`changelog/g0v0/` 对应
 `/api/v2/changelog/g0v0/...`），文件名就是构建的版本。
+
+:::tip JSON 结构
+
+对于这些 JSON 文件的结构，
+[`g0v0-news`](https://github.com/g0v0-team/g0v0-news) 仓库中的 JSON Schema
+文件列出了详细信息：
+
+- 更新通道文件：[`streams.schema.json`](https://github.com/g0v0-team/g0v0-news/blob/main/changelog/streams.schema.json)
+- 构建文件：[`build.schema.json`](https://github.com/g0v0-team/g0v0-news/blob/main/changelog/build.schema.json)
+
+:::
+
+### 构建文件
 
 一个构建文件：
 
@@ -137,9 +148,14 @@ WIKI_FALLBACK_LOCALE=en
 | `users`           | 否   | 该构建的用户数，默认 `0`。                                                               |
 | `youtube_id`      | 否   | 构建上方的视频，填裸 ID                                                                  |
 
-条目里 `type` 必须是 `add`、`fix`、`misc`；`title` 与 `message`
-至少存在一个；`category` 默认为 `Miscellaneous`；另有
-`url`、`repository`、`github_url`、`github_pull_request_id`、`major`、`created_at`、`github_user`。
+构建文件的字段遵从以下规则：
+
+- `type` 必须是 `add`、`fix`、`misc` 其一；
+- `title` 与 `message` 至少存在一个；
+- `category` 用于客户端分类，是可选的，默认为 `Miscellaneous`；
+- `url` 标明更改相关的 URL，对于 GitHub PR，可使用 `github_url`；
+- 对于主要或特色更改，可使用 `major: true` 标注，其在客户端会高亮显示；
+- `github_user` 描述更改作者信息，支持使用 GitHub 或 g0v0! 用户信息，但必须存在。
 
 ### 通道
 
@@ -157,7 +173,7 @@ WIKI_FALLBACK_LOCALE=en
 - `name` 必须是目录名，且只用小写字母、数字和连字符；`id`
   默认取位置，`display_name` 默认取 `name`。
 - `is_featured` 的通道排在前面。
-- **不允许出现 `user_count`**（g0v0 会实时计算出各通道的活跃用户数。）
+- **不允许出现 `user_count`**，通道的活跃用户数由 g0v0! 自动计算。
 - 没有在该文件中声明的目录依然会出现，使用目录名作显示名。
 - 没有构建版本的通道**不会出现**。
 
@@ -169,9 +185,7 @@ WIKI_FALLBACK_LOCALE=en
 | `GET /api/v2/changelog/{version}`        | 按版本查找；也接受通道名（解析为该通道最新的构建） |
 | `GET /api/v2/changelog/{version}?key=id` | 按构建 ID 查找                                     |
 
-`{build}` 与 `{version}` 都接受带后缀和不带后缀的写法：精确匹配失败后，会按
-`display_version`（砍掉 `-后缀`
-与非数字字符）再匹配一次，所以从客户端里复制出来的 `2026.1009.0` 链接不会 404。
+`{build}` 与 `{version}` 都接受带后缀和不带后缀的写法。
 
 ### 响应要点
 
@@ -183,16 +197,13 @@ WIKI_FALLBACK_LOCALE=en
   `versions.previous`（同一通道内的前后构建）；列表里的构建不带这个字段。
 - 列表里的 `streams[]` 才带 `user_count` 与 `latest_build`；构建里嵌套的
   `update_stream` 只有四个标识字段。
-- `users` 与 `user_count`
-  都是**文件里声明的数字**：服务器不追踪客户端实际运行的构建。
 
 ## 新闻
 
 ### 文章格式
 
-新闻沿用 osu-wiki `news/` 的写法：一篇文章一个 Markdown 文件，文件名（去掉
-`.md`）就是它的 slug，也就是 `/api/v2/news/{news}` 的
-`{news}`。文章可以按年份分目录，也可以平铺。
+新闻沿用 osu-wiki `news/` 的写法：一篇文章一个 Markdown 文件，文件名（去掉 `.md`）就是它的
+slug，也就是 `/api/v2/news/{news}` 的 `{news}`。文章可以按年份分目录，也可以平铺。
 
 ```markdown
 ---
@@ -214,7 +225,7 @@ updated: 2026-10-28 09:30:00 +0000
 | `date`    | 是   | 发布时间。列表按它排序，并且**到这一刻才会公开** |
 | `updated` | 否   | 默认等于 `date`                                  |
 | `id`      | 否   | 数字 ID，缺省时由 `date` 精确到秒推导            |
-| `series`  | 否   | 自由文本（暂不约束），缺省不填                   |
+| `series`  | 否   | 默认为没有系列                   |
 
 正文里**第一张图片**会成为列表横幅：
 

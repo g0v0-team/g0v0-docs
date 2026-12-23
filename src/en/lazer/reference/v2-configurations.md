@@ -9,7 +9,7 @@ This page lists all configuration options available in the v2 services'
 `config/*.json` configuration files and their descriptions. For the v1 (`.env`)
 options, see [Configurations](../reference/configurations).
 
-::: warning Warning
+:::danger Warning
 
 In a production environment, be sure to change the default keys and passwords!
 

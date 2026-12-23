@@ -1,15 +1,27 @@
 # 通过 lazer 客户端连接到服务器
 
-lazer 客户端本身不支持像 stable 那样通过命令行 (`-devserver`) 连接到服务器。因此，若想连接到你的服务器，你需要使用经由我们修改的自定义的 lazer 客户端——[g0v0!](https://github.com/g0v0-team/g0v0)
-或者使用
-[LazerAuthlibInjection](https://github.com/MingxuanGame/LazerAuthlibInjection)
-来注入客户端的连接配置。
+lazer 客户端本身不支持像 stable 那样通过命令行参数连接到服务器。因此主要有两种方法连接到
+g0v0! 或其他支持的服务器，具体见下。
 
-## 使用 g0v0
+:::danger 危险
 
-此方法推荐给所有能在其平台上运行原版 lazer 的用户。
+无论使用哪种方式，都**不要**试图连接到上游服务器！
+
+此举有可能导致你的账号被封禁！
+
+:::
+
+## 使用 g0v0!
+
+最稳定的连接方式，同时拥有各种定制功能与优化，推荐所有能够运行原版 lazer 的用户使用。
 
 ### 步骤
+
+:::tip 提示
+
+g0v0! 本身默认连接到 g0v0! 服务器，无需另外配置。咕服用户可以跳过后续步骤。
+
+:::
 
 1. **下载 g0v0!**
 
@@ -26,21 +38,22 @@ lazer 客户端本身不支持像 stable 那样通过命令行 (`-devserver`) �
 
    输入 URL 后退出并重新启动即可生效。
 
-## 使用 LazerAuthlibInjection
+## 使用 `LazerAuthlibInjection`
 
-[LazerAuthlibInjection](https://github.com/MingxuanGame/LazerAuthlibInjection)
+[`LazerAuthlibInjection`](https://github.com/MingxuanGame/LazerAuthlibInjection)
 是一个为官方 lazer 客户端添加自定义服务器支持的 ruleset。
 
 :::danger 危险
 
-**此操作可能导致你的 上游 账号被封禁！**
+再次提醒，**此操作可能导致你的上游账号被封禁！**
 
-上游 官方团队已明确声明使用 LazerAuthlibInjection 等注入类 ruleset 连接到官方服务器会导致账号被封禁 ([详见此 Issue](https://github.com/Cai1Hsu/osu-plugins/issues/93))。
+上游团队已明确声明使用注入类 ruleset 连接到官方服务器会导致账号被封禁 ([详见此 Issue](https://github.com/Cai1Hsu/osu-plugins/issues/93))。
 
-请务必**仅在私有开发服务器上使用此工具**，并确保在使用前已退出官方客户端或断开与官方服务器的连接。
+请务必**仅在私有开发服务器上使用此工具**，并确保在使用前已退出官方客户端，或断开与官方服务器的连接。
 
-此项目与 上游 官方团队无任何关联，也未获得其认可。**使用风险自负。**
-**请勿向 上游 官方团队报告任何关于此 ruleset 的问题。**
+此项目与他们没有任何关联，也未获得其认可。**使用风险自负。**
+
+**请勿向上游报告任何关于此 ruleset 的问题。**
 
 :::
 
@@ -52,7 +65,7 @@ lazer 客户端本身不支持像 stable 那样通过命令行 (`-devserver`) �
 
 ### 安装步骤
 
-1. **打开 上游 数据目录**
+1. **打开数据目录**
 
    在设置面板中打开 lazer 的数据目录。
 
@@ -61,21 +74,13 @@ lazer 客户端本身不支持像 stable 那样通过命令行 (`-devserver`) �
    - Linux: `~/.local/share/osu`
    - macOS: `~/Library/Application Support/osu`
 
-2. **安装 EnhancedAuth**
+2. **安装 ruleset**
 
    从
    [Releases 页面](https://github.com/MingxuanGame/LazerAuthlibInjection/releases/latest)
-   下载最新版本，并将 `osu.Game.Rulesets.EnhancedAuth.dll` 复制到 `rulesets`
-   目录中。
+   下载最新版本，并将 `osu.Game.Rulesets.EnhancedAuth.dll` 复制到 `rulesets` 目录中。
 
-::: tip 提示
-
-从旧版本迁移如果你之前使用的是
-`osu.Game.Rulesets.AuthlibInjection.dll`，请先删除该文件。
-
-:::
-
-1. **配置 LazerAuthlibInjection**
+3. **配置 LazerAuthlibInjection**
 
    在设置面板中点击“游戏模式”，然后配置：
    - `API Url`: 你的自定义服务器 API URL（例如：`https://lazer-api.g0v0.top`）
@@ -85,7 +90,7 @@ lazer 客户端本身不支持像 stable 那样通过命令行 (`-devserver`) �
 
    ![authlib-injection-settings](../images/lazer-authlib-injection-connect-to-server.jpg)
 
-2. **重启客户端**
+4. **重启客户端**
 
    重启 lazer 使配置生效。
 
@@ -103,7 +108,7 @@ lazer 客户端本身不支持像 stable 那样通过命令行 (`-devserver`) �
 | `--multiplayer-url`        | 多人游戏服务 URL                                                 |
 | `--metadata-url`           | 元数据服务 URL                                                   |
 | `--bss-url`                | 谱面提交服务 URL                                                 |
-| `--disable-sentry-logger`  | 禁用向 上游 官方发送 Sentry 日志                                 |
+| `--disable-sentry-logger`  | 阻止 lazer 向上游发送 Sentry 日志                                 |
 | `--non-g0v0-server`        | 禁用 g0v0-server 特定功能（Relax 功能、自定义 ruleset 成绩提交） |
 
 **示例：**

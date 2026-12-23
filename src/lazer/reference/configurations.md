@@ -9,7 +9,7 @@ const commitUrl = `https://github.com/g0v0-team/g0v0-server/commit/${data.defini
 
 本页面列出了所有在 `.env` 文件中可用的配置选项及其说明。
 
-::: warning 警告
+:::danger 警告
 
 在生产环境中，请务必更改默认的密钥和密码！
 

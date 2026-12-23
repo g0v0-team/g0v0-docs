@@ -4,17 +4,16 @@
 # Deploying the Frontend
 
 The g0v0 website frontend can be deployed separately from the backend. Before
-deploying any frontend, make sure your g0v0 backend is already reachable from
-the public internet.
+deploying a frontend, make sure your g0v0! backend is accessible from the Internet.
 
 ## General Requirements
 
-No matter which frontend you use, you usually need to check both the **server
-configuration** and the **frontend configuration**.
+Both the **server configuration** and the **frontend configuration** should be
+checked before the frontend deployment.
 
 ### Server Configuration
 
-Before deploying a frontend, you should at least review these settings:
+Before deploying a frontend, please review these settings in `.env`:
 
 - `SERVER_URL`: public backend API address
 - `FRONTEND_URL`: frontend site address
@@ -25,11 +24,15 @@ Before deploying a frontend, you should at least review these settings:
   frontend enables Cloudflare Turnstile
 
 For the full description of these settings, see
-[Configurations](../reference/configurations.md). If you have migrated to the v2
-configuration, the corresponding entries are `FrontendUrl`, `CORSAllowUrls`,
-`OsuWebClientId`, and `OsuWebClientSecret` in `general.json`, and
-`EnableTurnstileVerification` / `TurnstileSecretKey` in `verification.json`; see
-[v2 Configurations](../reference/v2-configurations.md).
+[Configurations](../reference/configurations.md).
+
+:::warning Warning
+
+If you are using the v2 configuration style, those settings above have been
+moved to the `general.json` file.
+See [v2 configuration](../reference/v2-configurations.md) for details.
+
+:::
 
 If you use **AWS S3** or Cloudflare R2 storage and let the frontend access
 avatars, covers, or other static assets directly, also allow the frontend domain
@@ -45,12 +48,11 @@ A frontend deployment usually requires changes to:
 - branding information such as title, icons, and analytics scripts
 
 If your frontend is still a single-page app hosted on a platform that does not
-handle client-side routing fallback, you also need an SPA fallback rule. This is
-not necessary for gusou-lazer-web (Next.js), described below.
+handle client-side routing fallback, you also need an SPA fallback rule.
 
 ### Frontend Attribution Requirement
 
-If you use g0v0-server as the backend and deploy a frontend for it, keep clear
+If you use `g0v0-server` as the backend and deploy a frontend for it, keep clear
 and visible attribution in the frontend itself. For example, in the footer, an
 about page, or repository documentation, include at least:
 
@@ -61,52 +63,50 @@ g0v0-team/g0v0-server - https://github.com/g0v0-team/g0v0-server
 It is recommended to also mention the backend project and original developers in
 the frontend repository README or site footer.
 
-## [gusou-lazer-web](https://github.com/g0v0-team/gusou-lazer-web)
+## Reuse g0v0! Frontend
 
-gusou-lazer-web is the **Next.js** web client for g0v0 server. Public pages are
-server-rendered per request by the App Router, with independent indexable
-language versions at `/en` and `/zh`; some complex interactive pages still use a
-React Router compatibility layer. It requires a Node.js runtime and is **no
-longer a Vite static site that can be dropped onto any static host**.
-
-It works well on Vercel and similar platforms that support Node.js/Next.js. You
-can also self-host it by running `pnpm start` with Node.js behind a reverse
-proxy such as NGINX.
+`gusou-lazer-web` is the dedicated web client for g0v0! server, based on
+**Next.js**, using React Router for the majority of routing and rendering.
+It works well on Vercel and similar platforms that support Node.js. You
+can also self-host it with Node.js behind a reverse proxy such as NGINX.
 
 :::warning Note
 
-When deploying gusou-lazer-web, do not change only the frontend environment
+When deploying `gusou-lazer-web`, do not change only the frontend environment
 variables. If you change domains, CORS, the Web OAuth Client, or Turnstile,
 update the backend configuration as well.
 
 :::
 
-### Change Frontend Configuration
+### Frontend Configuration
 
-gusou-lazer-web's web login and token refresh flows depend on OAuth. You must
+:::tip Tip
+
+It's recommended to fork
+[`g0v0-team/gusou-lazer-web`](https://github.com/g0v0-team/gusou-lazer-web) to
+your own GitHub account, and make code and configuration changes there.
+
+:::
+
+`gusou-lazer-web`'s web login and token refresh flows depend on OAuth. You must
 change the backend `OSU_WEB_CLIENT_ID` and `OSU_WEB_CLIENT_SECRET`.
 
 :::tip Tip
 
 `OSU_WEB_CLIENT_ID` can stay at the default value `6`, or you can change it to
 an integer below `10` to avoid conflicts with OAuth clients created by users. In
-g0v0, user-created OAuth client IDs start from `10`.
+g0v0!, user-created OAuth client IDs start from `10`.
 
 :::
 
-You can generate a new `OSU_WEB_CLIENT_SECRET` like this:
+You can generate a new `OSU_WEB_CLIENT_SECRET` like this. Keep the frontend and
+backend values consistent:
 
 ```sh
 openssl rand -hex 40
 ```
 
-`OSU_WEB_CLIENT_SECRET` should be replaced with the generated secret. After you
-change it, keep the frontend and backend values consistent.
-
-First, fork
-[`g0v0-team/gusou-lazer-web`](https://github.com/g0v0-team/gusou-lazer-web) to
-your own GitHub account, and make code and configuration changes in your own
-fork.
+`OSU_WEB_CLIENT_SECRET` should be replaced with the generated secret.
 
 In `.env` (or `.env.local`), you should at least confirm these values:
 
@@ -118,8 +118,7 @@ NEXT_PUBLIC_TURNSTILE_SITE_KEY=your_turnstile_site_key
 
 - `NEXT_PUBLIC_API_BASE_URL`: backend API base URL; falls back to
   `https://lazer-api.g0v0.top` when unset.
-- `NEXT_PUBLIC_SITE_URL`: public site origin used for absolute URLs in
-  canonical, hreflang, Open Graph, robots, and sitemap.
+- `NEXT_PUBLIC_SITE_URL`: public site origin used for SEO, sitemap generation and more.
 - `NEXT_PUBLIC_TURNSTILE_SITE_KEY`: Cloudflare Turnstile site key; when
   Turnstile is enabled it must match the backend `TURNSTILE_SECRET_KEY`.
 - `BEATMAPSETS_SSR_ACCESS_TOKEN` (optional, server-only): access token used when
@@ -133,7 +132,7 @@ in them.
 Besides environment variables, you may also need to adjust these files:
 
 | File                      | Description                                                                                                                                                                                                          |
-| ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+|---------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | `src/utils/api/config.ts` | Contains `web_client_id` / `web_client_secret` (and `osu_client_id` / `osu_client_secret`); update the web pair if you change backend `OSU_WEB_CLIENT_*`, and the game pair if you change the launcher OAuth client. |
 | `src/app/manifest.ts`     | Change the PWA name, description, theme colour, and icons.                                                                                                                                                           |
 | `public/`                 | Replace logos, backgrounds, favicon, and other static assets.                                                                                                                                                        |

@@ -8,7 +8,7 @@ import { data } from './v2-configuration.data.ts';
 本页面列出了所有在 v2 服务的 `config/*.json`
 配置文件中可用的配置选项及其说明。v1（`.env`）的配置项请参考[配置](../reference/configurations)。
 
-::: warning 警告
+:::danger 警告
 
 在生产环境中，请务必更改默认的密钥和密码！
 

@@ -304,4 +304,4 @@ g0v0 支持从外部仓库读取 Wiki、更新日志与新闻内容。
   [`g0v0-team/g0v0-news`](https://github.com/g0v0-team/g0v0-news)
 
 更改服务仓库、编写构建说明和新闻文章的方法，以及关于该服务的更多信息，见
-[Wiki、更新日志与新闻](content-and-wiki.md)。
+[Wiki、更新日志与新闻](external-content.md)。

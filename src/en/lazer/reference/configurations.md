@@ -10,7 +10,7 @@ const commitUrl = `https://github.com/g0v0-team/g0v0-server/commit/${data.defini
 This page lists all available configuration options in the `.env` file and their
 descriptions.
 
-::: warning Warning
+:::danger Warning
 
 In a production environment, be sure to change the default keys and passwords!
 

@@ -1,6 +1,6 @@
 {
-  "$commit": "4d4d1640f8b9eff7105612c78bb8a9328590598e",
-  "$timestamp": "2026-12-18T12:17:45Z",
+  "$commit": "fe3a8b13de7b9829342ba99ffc6749ca9fd4a67d",
+  "$timestamp": "2026-12-24T14:39:06Z",
   "database": {
     "MYSQL_HOST": {
       "$type": "string",
@@ -516,6 +516,36 @@
       "$default": [
         "https://raw.githubusercontent.com/g0v0-team/g0v0-client-versions/main/version_list.json"
       ]
+    }
+  },
+  "ruleset": {
+    "RULESET_RELEASE_DOWNLOAD_BASE_URL": {
+      "$type": "string",
+      "$default": "https://github.com/g0v0-team/custom-rulesets/releases/download"
+    },
+    "RULESET_GITHUB_TOKEN": {
+      "$type": "string",
+      "$default": ""
+    },
+    "RULESET_REQUEST_TIMEOUT_SECONDS": {
+      "$type": "float",
+      "$default": 30.0
+    },
+    "RULESET_RELEASE_REPOSITORY": {
+      "$type": "string",
+      "$default": "g0v0-team/custom-rulesets"
+    },
+    "RULESET_RELEASE_API_BASE_URL": {
+      "$type": "string",
+      "$default": "https://api.github.com"
+    },
+    "RULESET_RELEASE_REFRESH_SECONDS": {
+      "$type": "integer",
+      "$default": 3600
+    },
+    "RULESET_RELEASE_STATE_PATH": {
+      "$type": "string",
+      "$default": "./storage/ruleset-releases.json"
     }
   },
   "storage": {

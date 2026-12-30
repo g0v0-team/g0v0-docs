@@ -17,3 +17,6 @@ temp
 .idea
 .vscode/*
 !.vscode/extensions.json 
+
+# Wrangler local state
+.wrangler/
